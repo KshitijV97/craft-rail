@@ -76,18 +76,26 @@ def _resolve(repo: Path, ref: str) -> str:
         raise GitError(f"invalid ref {ref!r}: a ref must not start with '-'")
     proc = _run(repo, ["rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}"])
     sha = proc.stdout.decode("ascii", errors="replace").strip()
-    if proc.returncode != 0 or not sha:
-        raise GitError(f"unknown ref {ref!r}")
-    return sha
+    if proc.returncode == 0 and sha:
+        return sha
+    # `--verify --quiet` fails silently when the name is not a commit; any text on stderr
+    # means a different failure (for example "dubious ownership"), which must not be hidden.
+    if proc.stderr.strip():
+        raise _fail(f"cannot resolve ref {ref!r}", proc)
+    raise GitError(f"unknown ref {ref!r}")
 
 
 def head(repo: Path) -> str:
     """Return the full SHA of ``HEAD``."""
     proc = _run(repo, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"])
     sha = proc.stdout.decode("ascii", errors="replace").strip()
-    if proc.returncode != 0 or not sha:
-        raise GitError(f"no commits yet in {repo}: HEAD does not name a commit")
-    return sha
+    if proc.returncode == 0 and sha:
+        return sha
+    # A quiet failure means HEAD names no commit. Text on stderr means something else went
+    # wrong, and git's own message is the useful one.
+    if proc.stderr.strip():
+        raise _fail(f"cannot read HEAD in {repo}", proc)
+    raise GitError(f"no commits yet in {repo}: HEAD does not name a commit")
 
 
 def is_dirty(repo: Path) -> bool:
@@ -104,6 +112,8 @@ def merge_base(repo: Path, ref: str) -> str:
     sha = _resolve(repo, ref)
     proc = _run(repo, ["merge-base", "HEAD", sha])
     base = proc.stdout.decode("ascii", errors="replace").strip()
+    if proc.returncode != 0 and proc.stderr.strip():
+        raise _fail("git merge-base failed", proc)
     if proc.returncode != 0 or not base:
         raise GitError(
             f"no merge base between {ref!r} and HEAD "

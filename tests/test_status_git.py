@@ -207,6 +207,34 @@ class GitHelperTests(unittest.TestCase):
         with self.assertRaisesRegex(GitError, "not a git repository"):
             git.head(self.repo.parent / "missing")
 
+    def test_other_git_failures_are_not_reported_as_no_commits(self) -> None:
+        """FR-003: a failure that is not an unborn HEAD keeps git's own message."""
+        ownership = subprocess.CompletedProcess(
+            [], 128, b"", b"fatal: detected dubious ownership in repository at '/x'\n"
+        )
+        with mock.patch.object(git, "_run", return_value=ownership):
+            for call in (
+                lambda: git.head(self.repo),
+                lambda: git.is_dirty(self.repo),
+                lambda: git.merge_base(self.repo, "main"),
+                lambda: git.show(self.repo, "main", "a.txt"),
+                lambda: git.feature_folders(self.repo, "main"),
+            ):
+                with self.assertRaises(GitError) as caught:
+                    call()
+                self.assertIn("dubious ownership", str(caught.exception))
+                self.assertNotIn("no commits", str(caught.exception))
+                self.assertNotIn("unknown ref", str(caught.exception))
+
+    def test_corrupt_head_is_not_reported_as_no_commits(self) -> None:
+        """FR-003: a damaged repository is reported as damaged, not as empty."""
+        broken = self.repo.parent / "broken"
+        init_repo(broken)
+        (broken / ".git" / "HEAD").write_text("not a valid head\n", encoding="utf-8")
+        with self.assertRaises(GitError) as caught:
+            git.head(broken)
+        self.assertNotIn("no commits", str(caught.exception))
+
     def test_git_not_installed(self) -> None:
         """FR-003: a missing git binary is reported as such."""
         with (
