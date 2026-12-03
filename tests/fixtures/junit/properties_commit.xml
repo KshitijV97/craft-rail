@@ -1,0 +1,1 @@
+<testsuites><testsuite name="s" commit="deadbeef"><properties><property name="commit" value="deadbeef"/><property name="GIT_COMMIT" value="cafe1234"/></properties><testcase classname="c" name="t" commit="deadbeef"/></testsuite></testsuites>
