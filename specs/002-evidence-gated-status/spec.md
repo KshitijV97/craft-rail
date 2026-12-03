@@ -3,7 +3,7 @@
 - **Status:** approved
 - **Owner:** CraftRail project owner
 - **Created:** 2026-11-24
-- **Updated:** 2026-12-03 (approved by the owner; AC-012 added for FR-008)
+- **Updated:** 2026-12-03 (approved by the owner; AC-012 added for FR-008; AC-002, AC-005, AC-006 and FR-004 clarified after TASK-002, confirmed by the owner)
 - **Related issues/PRs:** [#5](https://github.com/KshitijV97/craft-rail/pull/5) (product direction and ADR-002 to ADR-014)
 
 This is the product requirements document for CraftRail's first version. The product-level direction is in [`docs/direction/vision.md`](../../docs/direction/vision.md); the decisions it rests on are ADR-002 to ADR-014 in [`docs/adr/`](../../docs/adr/README.md). Feature number 001 belongs to local knowledge retrieval ([#6](https://github.com/KshitijV97/craft-rail/pull/6)).
@@ -38,7 +38,7 @@ Coding agents in a software factory report their own work as done. CI reports wh
 - `FR-001` The CLI MUST read acceptance criteria, each with its required verification level, from spec files under `specs/NNN-name/`.
 - `FR-002` The CLI MUST read verification links and waivers from those spec files. A link names one criterion, one check by the identifier the runner reports (JUnit `classname` and `name`), and the check's verification level. A waiver names one criterion, an approver, a reason, and a scope.
 - `FR-003` The CLI MUST read one or more JUnit XML reports and stamp every result with the commit observed from git at run time and the environment it was given. It MUST NOT take the commit from the report.
-- `FR-004` The CLI MUST compute one status per criterion (`unlinked`, `pending`, `failing`, `verified`, `waived`) using the rules in ADR-004 and ADR-009, with exactly one reason code from `no-link`, `no-evidence`, `stale`, `skipped`, `failed`, `below-level`, `check-not-found`.
+- `FR-004` The CLI MUST compute one status per criterion (`unlinked`, `pending`, `failing`, `verified`, `waived`) using the rules in ADR-004 and ADR-009, with exactly one reason code from `no-link`, `no-evidence`, `stale`, `skipped`, `failed`, `below-level`, `check-not-found`. When several links leave a criterion pending for different reasons, the reason reported is the first of `check-not-found`, `no-evidence`, `stale`, `skipped`.
 - `FR-005` Given a base ref, the CLI MUST count as accepted only links and waivers present at the merge base, treat branch-only ones as proposed, and report any added, changed, or removed link or waiver as acceptance changes present (ADR-014).
 - `FR-006` The CLI MUST print a human-readable report by default and the versioned JSON contract with `--format json` (ADR-013).
 - `FR-007` The CLI MUST exit `2` for invalid input or configuration, otherwise `1` if any criterion is not verified or waived, otherwise `3` if acceptance changes are present, otherwise `0`.
@@ -62,11 +62,11 @@ Coding agents in a software factory report their own work as done. CI reports wh
 Each criterion declares the verification level required to verify it (ADR-007).
 
 - `AC-001` (required level: `unit`) Given a criterion with no accepted link and no waiver, when status is computed, then it is `unlinked` with reason `no-link`.
-- `AC-002` (required level: `unit`) Given an accepted link whose check has no result in the reports, or only a skipped result, when status is computed, then the criterion is `pending` with reason `no-evidence` or `skipped`.
+- `AC-002` (required level: `unit`) Given an accepted link and either no results at all or only skipped runs of its check at the current commit, when status is computed, then the criterion is `pending` with reason `no-evidence` or `skipped` respectively.
 - `AC-003` (required level: `integration`) Given a report produced at an earlier commit than `HEAD`, when status is computed in a real git repository, then the criterion is `pending` with reason `stale`, whatever commit the report claims.
 - `AC-004` (required level: `unit`) Given an accepted link whose check failed on any run at the current commit, when status is computed, then the criterion is `failing` with reason `failed`, even if it is also waived or a retry passed.
-- `AC-005` (required level: `unit`) Given a criterion requiring `integration` whose only accepted link is to a `unit` check, when status is computed, then that link does not count and the reason is `below-level`.
-- `AC-006` (required level: `unit`) Given an accepted link to a check identifier that appears in no report, when status is computed, then the reason is `check-not-found`.
+- `AC-005` (required level: `unit`) Given a criterion requiring `integration` whose only accepted link is to a `unit` check, when status is computed, then that link does not count, and the criterion is `unlinked` with reason `below-level` (a waiver can then apply).
+- `AC-006` (required level: `unit`) Given results that contain no run of an accepted link's check identifier at any commit, when status is computed, then the criterion is `pending` with reason `check-not-found`.
 - `AC-007` (required level: `integration`) Given a branch that adds a link which is not on the base ref, when status is computed against that base, then the new link does not count and, if every criterion is otherwise verified or waived, the exit code is `3`.
 - `AC-008` (required level: `acceptance`) Given CraftRail's own repository, when CI runs its tests with JUnit output and then `craftrail status --format json`, then the job's result follows the exit-code rules and the JSON lists every criterion of features 001 and 002.
 - `AC-009` (required level: `unit`) Given the same inputs twice, when `--format json` runs, then the outputs are byte-identical.

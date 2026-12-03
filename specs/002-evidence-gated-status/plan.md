@@ -171,12 +171,12 @@ Tests stay `unittest.TestCase` so they run under both `python -m unittest` and p
 
 ## Resolved while implementing TASK-002
 
-The spec leaves a few cases open. `rules.compute` settles them as below. Each is covered by a test in `tests/test_status_rules.py`. Items marked **owner** change what the approved spec's wording means, so the owner should confirm them or reword the spec.
+The spec leaves a few cases open. `rules.compute` settles them as below. Each is covered by a test in `tests/test_status_rules.py`. The owner confirmed the three items marked **owner** on 2026-12-03, and the spec's AC-002, AC-005, AC-006, and FR-004 now say the same.
 
 - **`compute` does not take acceptance changes.** The plan's first sketch passed `base_changes`. Accepted-versus-proposed filtering happens before `compute` (TASK-007), and `StatusReport` with `acceptance_changes` and the exit code is built in `report.py` (TASK-006). `compute` returns one `CriterionStatus` per criterion.
-- **AC-002 and AC-006 overlap (owner).** Both cover "an accepted link whose check has no result in the reports". The rules read them as: `no-evidence` when no results at all were supplied (the spec's "no reports given" edge case); `check-not-found` when results exist but none belongs to this check. A check with results only from other commits is `stale`, not `check-not-found`.
-- **A link below the required level (AC-005) leaves the criterion `unlinked`, reason `below-level` (owner).** No link counts, so there is nothing to be pending on. A waiver then applies. A failing below-level check does not make the criterion failing, because the link does not count.
-- **Several unsatisfied links, several reasons.** One reason code is reported: `check-not-found`, then `no-evidence`, then `stale`, then `skipped`. `checks` lists only the checks behind that reason. For `failing` it lists the failed checks, and for `verified` every passing counting check.
+- **AC-002 and AC-006 overlap (owner, confirmed).** Both cover "an accepted link whose check has no result in the reports". The rules read them as: `no-evidence` when no results at all were supplied (the spec's "no reports given" edge case); `check-not-found` when results exist but none belongs to this check. A check with results only from other commits is `stale`, not `check-not-found`.
+- **A link below the required level (AC-005) leaves the criterion `unlinked`, reason `below-level` (owner, confirmed).** No link counts, so there is nothing to be pending on. A waiver then applies. A failing below-level check does not make the criterion failing, because the link does not count.
+- **Several unsatisfied links, several reasons (owner, confirmed).** One reason code is reported: `check-not-found`, then `no-evidence`, then `stale`, then `skipped`. `checks` lists only the checks behind that reason. For `failing` it lists the failed checks, and for `verified` every passing counting check.
 - **Waivers.** A waiver turns `unlinked` and `pending` into `waived`. It never changes `failing` or `verified`.
 - **Input errors.** Duplicate criterion keys, and links or waivers naming an unknown criterion, raise `ValueError`. The CLI maps these to exit `2` in TASK-006.
 
