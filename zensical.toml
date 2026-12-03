@@ -50,6 +50,11 @@ nav = [
       "framework/validation.md",
     ] },
     { "Documentation website" = "framework/documentation-site.md" },
+    { "Contributor and agent setup" = [
+      "agents/issue-tracker.md",
+      "agents/triage-labels.md",
+      "agents/domain.md",
+    ] },
     { "Critical review" = "implementation/critical-review.md" },
   ] },
 ]
