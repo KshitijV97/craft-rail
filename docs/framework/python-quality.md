@@ -10,11 +10,11 @@ CraftRail's core scripts and tests keep their runtime dependency footprint small
 | Lint and format | Ruff | Catch common code errors, import issues, selected bug patterns, and formatting drift | Style/lint rules are not a proof of correctness |
 | Workflow lint | actionlint | Check GitHub Actions workflow syntax, expressions, action inputs, and selected security hazards | It does not execute a workflow or prove the hosted environment behaves as expected |
 | Tests | pytest running `unittest` tests | Run focused tests with readable diagnostics | Tests only cover behavior we wrote assertions for |
-| Coverage | pytest-cov + coverage.py | Enforce at least 90% combined statement/branch coverage of `scripts/` | Coverage shows executed lines and branches; it does not measure test quality |
+| Coverage | pytest-cov + coverage.py | Enforce at least 90% combined statement/branch coverage of `scripts/` and the `craftrail` package in `src/` | Coverage shows executed lines and branches; it does not measure test quality |
 | Commit hooks | pre-commit | Run format, lint, type, structure, and test checks before a local commit | Hooks can be skipped with Git flags and are not the security boundary |
 | CI | GitHub Actions | Re-run checks on pushes and pull requests on hosted runners | It does not decide whether a change is acceptable or deploy the docs site |
 
-The 90% threshold is deliberately scoped to the two small, maintained scripts, not Markdown files, generated HTML, or Python's standard library. Current tests exercise the initializer and validator across success/failure behavior, path handling, malformed inputs, Markdown/YAML-independent syntax checks, and CLI exit outcomes. Coverage is a floor, not a claim that every possible input or integration has been tested.
+The 90% threshold is deliberately scoped to the maintained scripts and the `craftrail` package (feature 001's modules are omitted and left to that feature's own tests), not Markdown files, generated HTML, or Python's standard library. Current tests exercise the initializer and validator across success/failure behavior, path handling, malformed inputs, Markdown/YAML-independent syntax checks, and CLI exit outcomes. Coverage is a floor, not a claim that every possible input or integration has been tested.
 
 ## Install the developer toolchain
 
@@ -32,9 +32,9 @@ pre-commit install
 ## Run the checks directly
 
 ```bash
-ruff check scripts tests
-ruff format --check scripts tests
-mypy --strict scripts tests
+ruff check scripts tests src
+ruff format --check scripts tests src
+mypy --strict scripts tests src/craftrail
 pytest
 python scripts/validate_docs.py
 pre-commit run --all-files
@@ -43,7 +43,7 @@ pre-commit run --all-files
 `pytest` runs the `unittest.TestCase` suite and applies branch coverage settings from `pyproject.toml`. The repository continues to use the standard-library `unittest` runner in its Python-version compatibility matrix, so the core tests can also run without installing pytest:
 
 ```bash
-python -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
 `pre-commit run --all-files` is the single command for the complete local hook set. It creates pinned isolated environments for Ruff, YAML/JSON hooks, and actionlint; the mypy, validator, and pytest hooks use your installed developer environment. `pre-commit install` wires those checks into future local commits; it does not install tools itself, so install `requirements-dev.txt` first.
