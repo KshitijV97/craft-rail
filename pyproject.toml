@@ -1,7 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "craftrail"
+dynamic = ["version"]
+description = "Evidence-gated acceptance: compute each acceptance criterion's verification status from real evidence"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.scripts]
+craftrail = "craftrail.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "craftrail.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-src = ["scripts", "tests"]
+src = ["scripts", "tests", "src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
@@ -13,17 +35,25 @@ indent-style = "space"
 [tool.mypy]
 python_version = "3.10"
 strict = true
-files = ["scripts", "tests"]
+files = ["scripts", "tests", "src/craftrail"]
+mypy_path = "src"
 show_error_codes = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
-addopts = "--cov=scripts --cov-branch --cov-report=term-missing --cov-fail-under=90"
+pythonpath = [".", "src"]
+addopts = "--cov --cov-branch --cov-report=term-missing --cov-fail-under=90"
 
 [tool.coverage.run]
 branch = true
-source = ["scripts"]
+source = ["scripts", "src/craftrail"]
+# Feature 001's modules are left to feature 001's own tests (feature 002 plan).
+# __main__.py runs only in a subprocess (tests/test_cli.py), which coverage does not trace.
+omit = [
+  "src/craftrail/knowledge.py",
+  "src/craftrail/mcp_server.py",
+  "src/craftrail/__main__.py",
+]
 
 [tool.coverage.report]
 show_missing = true
