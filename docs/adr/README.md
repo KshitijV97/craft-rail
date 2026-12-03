@@ -21,4 +21,4 @@ These are separate from `docs/project/decisions/`, which is starter content for 
 | [ADR-012](ADR-012-acceptance-criteria-live-in-craftrail-spec-files.md) | Acceptance criteria live in CraftRail spec files; workflow tools refer to them | accepted |
 | [ADR-013](ADR-013-the-cli-output-is-the-integration-contract.md) | The CLI's exit code and JSON output are the integration contract | accepted |
 | [ADR-014](ADR-014-acceptance-changes-are-flagged-for-human-review.md) | Changes to links or waivers are flagged for human review | accepted |
-| [ADR-015](ADR-015-criteria-links-and-waivers-are-written-as-markdown-in-the-feature-folder.md) | Criteria, links, and waivers are written as Markdown in the feature folder | proposed |
+| [ADR-015](ADR-015-criteria-links-and-waivers-are-written-as-markdown-in-the-feature-folder.md) | Criteria, links, and waivers are written as Markdown in the feature folder | accepted |

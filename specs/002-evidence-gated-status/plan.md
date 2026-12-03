@@ -1,8 +1,8 @@
 # Technical plan: 002 Evidence-gated status
 
-- **Status:** proposed
+- **Status:** approved
 - **Related spec:** [spec.md](spec.md) (approved 2026-12-03)
-- **Related decisions:** ADR-003 to ADR-014; [ADR-015](../../docs/adr/ADR-015-criteria-links-and-waivers-are-written-as-markdown-in-the-feature-folder.md) (proposed with this plan)
+- **Related decisions:** ADR-003 to ADR-014; [ADR-015](../../docs/adr/ADR-015-criteria-links-and-waivers-are-written-as-markdown-in-the-feature-folder.md) (accepted with this plan, 2026-12-03)
 
 ## Proposed solution and alternatives
 
@@ -171,5 +171,5 @@ Tests stay `unittest.TestCase` so they run under both `python -m unittest` and p
 
 ## Open decisions
 
-- **For the owner:** ADR-015 (the Markdown table format) and the plan's extension of ADR-014 to required-level lowering and criterion removal. Both are proposed here, and implementation starts after approval.
+- Approved by the owner on 2026-12-03: ADR-015 (the Markdown table format) and the extension of ADR-014 to required-level lowering and criterion removal.
 - Whether `continue-on-error` is removed in this feature or in a follow-up once AC-008 is green for a week.

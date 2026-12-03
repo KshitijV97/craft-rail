@@ -1,6 +1,6 @@
 # ADR-015: Criteria, links, and waivers are written as Markdown in the feature folder
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-03
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-007](ADR-007-acceptance-criteria-declare-a-required-verification-level.md), [ADR-008](ADR-008-links-live-in-spec-files-and-evidence-comes-from-junit.md), [ADR-012](ADR-012-acceptance-criteria-live-in-craftrail-spec-files.md), [ADR-014](ADR-014-acceptance-changes-are-flagged-for-human-review.md), feature 002 plan

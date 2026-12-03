@@ -1,6 +1,6 @@
 # Tasks: 002 Evidence-gated status
 
-Implementation starts after [plan.md](plan.md) and ADR-015 are approved. Each task is one reviewable pull request.
+[plan.md](plan.md) and ADR-015 were approved on 2026-12-03. Each task is one reviewable pull request.
 
 | ID | Task / expected output | Requirement / AC | Depends on | Verification | Status |
 |---|---|---|---|---|---|
