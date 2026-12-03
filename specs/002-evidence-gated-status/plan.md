@@ -9,7 +9,7 @@
 `craftrail status` is a standard-library Python package with one pure function at its centre:
 
 ```text
-compute(criteria, accepted_links, waivers, results, head, base_changes) -> StatusReport
+compute(criteria, accepted_links, waivers, results, head) -> tuple[CriterionStatus, ...]
 ```
 
 Everything around that function only gathers inputs (spec files, JUnit XML, git) or renders the output (text, JSON, exit code). The rules from ADR-004 and ADR-009 live in one module with no file or process access, so every status rule is checked by fast unit tests, and the input readers are checked by integration tests against real files and a real git repository.
@@ -168,6 +168,17 @@ Each acceptance criterion's required level decides where its test sits.
 | AC-012 (FR-008) | acceptance | Waived in the first version (agent-run checks aren't ingested). This is the first real waiver, and it exercises the waiver path |
 
 Tests stay `unittest.TestCase` so they run under both `python -m unittest` and pytest (CODING_STANDARDS.md).
+
+## Resolved while implementing TASK-002
+
+The spec leaves a few cases open. `rules.compute` settles them as below. Each is covered by a test in `tests/test_status_rules.py`. The owner confirmed the three items marked **owner** on 2026-12-03, and the spec's AC-002, AC-005, AC-006, and FR-004 now say the same.
+
+- **`compute` does not take acceptance changes.** The plan's first sketch passed `base_changes`. Accepted-versus-proposed filtering happens before `compute` (TASK-007), and `StatusReport` with `acceptance_changes` and the exit code is built in `report.py` (TASK-006). `compute` returns one `CriterionStatus` per criterion.
+- **AC-002 and AC-006 overlap (owner, confirmed).** Both cover "an accepted link whose check has no result in the reports". The rules read them as: `no-evidence` when no results at all were supplied (the spec's "no reports given" edge case); `check-not-found` when results exist but none belongs to this check. A check with results only from other commits is `stale`, not `check-not-found`.
+- **A link below the required level (AC-005) leaves the criterion `unlinked`, reason `below-level` (owner, confirmed).** No link counts, so there is nothing to be pending on. A waiver then applies. A failing below-level check does not make the criterion failing, because the link does not count.
+- **Several unsatisfied links, several reasons (owner, confirmed).** One reason code is reported: `check-not-found`, then `no-evidence`, then `stale`, then `skipped`. `checks` lists only the checks behind that reason. For `failing` it lists the failed checks, and for `verified` every passing counting check.
+- **Waivers.** A waiver turns `unlinked` and `pending` into `waived`. It never changes `failing` or `verified`.
+- **Input errors.** Duplicate criterion keys, and links or waivers naming an unknown criterion, raise `ValueError`. The CLI maps these to exit `2` in TASK-006.
 
 ## Open decisions
 
