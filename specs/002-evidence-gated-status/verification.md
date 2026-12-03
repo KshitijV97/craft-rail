@@ -17,6 +17,6 @@ Once `craftrail status` exists, this feature's status is computed by it (CON-001
 | FR-006, NFR-002 | AC-009 | unit | — | planned |
 | FR-001, FR-007, NFR-003 | AC-010 | integration | — | planned |
 | NFR-001, CON-002 | AC-011 | unit | — | planned |
-| FR-008 | — | not yet defined | — | planned |
+| FR-008 | AC-012 | acceptance (agent run on a branch); waived in the first version because manual and agent-run checks are not ingested yet | — | planned |
 
 Waivers require an accountable owner, rationale, and accepted risk. Code generation alone is not evidence.

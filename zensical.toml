@@ -68,6 +68,7 @@ nav = [
       "adr/ADR-012-acceptance-criteria-live-in-craftrail-spec-files.md",
       "adr/ADR-013-the-cli-output-is-the-integration-contract.md",
       "adr/ADR-014-acceptance-changes-are-flagged-for-human-review.md",
+      "adr/ADR-015-criteria-links-and-waivers-are-written-as-markdown-in-the-feature-folder.md",
     ] },
   ] },
 ]

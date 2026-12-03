@@ -1,9 +1,9 @@
 # Feature 002: Evidence-gated status (`craftrail status`)
 
-- **Status:** proposed
+- **Status:** approved
 - **Owner:** CraftRail project owner
 - **Created:** 2026-11-24
-- **Updated:** 2026-11-24
+- **Updated:** 2026-12-03 (approved by the owner; AC-012 added for FR-008)
 - **Related issues/PRs:** [#5](https://github.com/KshitijV97/craft-rail/pull/5) (product direction and ADR-002 to ADR-014)
 
 This is the product requirements document for CraftRail's first version. The product-level direction is in [`docs/direction/vision.md`](../../docs/direction/vision.md); the decisions it rests on are ADR-002 to ADR-014 in [`docs/adr/`](../../docs/adr/README.md). Feature number 001 belongs to local knowledge retrieval ([#6](https://github.com/KshitijV97/craft-rail/pull/6)).
@@ -72,6 +72,7 @@ Each criterion declares the verification level required to verify it (ADR-007).
 - `AC-009` (required level: `unit`) Given the same inputs twice, when `--format json` runs, then the outputs are byte-identical.
 - `AC-010` (required level: `integration`) Given a malformed spec file or unreadable report, when the CLI runs, then it exits `2` with a message naming the file, and writes nothing.
 - `AC-011` (required level: `unit`) Given the core package imported in an environment with only the standard library, when `craftrail status` runs, then it needs no third-party package.
+- `AC-012` (required level: `acceptance`) Given an agent following the agent-neutral skill on a branch where a criterion is `unlinked`, when it acts on `craftrail status` output, then it adds a proposed link or a new check and does not edit an accepted link or a waiver.
 
 ## Edge cases and failure paths
 
@@ -104,4 +105,4 @@ Reports and spec files are untrusted input: parse XML without resolving external
 
 ## Traceability
 
-`FR-001` → `AC-001`, `AC-010`; `FR-002` → `AC-001`, `AC-005`, `AC-006`, `AC-010`; `FR-003` → `AC-003`; `FR-004` → `AC-001` to `AC-006`; `FR-005` → `AC-007`; `FR-006` → `AC-008`, `AC-009`; `FR-007` → `AC-007`, `AC-008`, `AC-010`; `FR-008` → no criterion yet (added with the skill's design in `plan.md`); `NFR-001` → `AC-011`; `NFR-002` → `AC-009`; `NFR-003` → `AC-010`; `CON-001` → `AC-008`; `CON-002` → `AC-011`.
+`FR-001` → `AC-001`, `AC-010`; `FR-002` → `AC-001`, `AC-005`, `AC-006`, `AC-010`; `FR-003` → `AC-003`; `FR-004` → `AC-001` to `AC-006`; `FR-005` → `AC-007`; `FR-006` → `AC-008`, `AC-009`; `FR-007` → `AC-007`, `AC-008`, `AC-010`; `FR-008` → `AC-012`; `NFR-001` → `AC-011`; `NFR-002` → `AC-009`; `NFR-003` → `AC-010`; `CON-001` → `AC-008`; `CON-002` → `AC-011`.

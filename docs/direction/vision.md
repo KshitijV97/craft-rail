@@ -71,7 +71,7 @@ The vocabulary behind these terms is in the repository [glossary](https://github
 
 ## The first version
 
-The first version is one command, `craftrail status`. It reads acceptance criteria and accepted links from spec files, reads a JUnit XML report, prints each criterion's status with its reason, and exits non-zero if any criterion is not verified or waived. Run in CI, it becomes the gate. Its requirements and acceptance criteria are in [feature 002](https://github.com/kshitijv97/craft-rail/blob/main/specs/002-evidence-gated-status/spec.md), which is proposed and not yet approved for implementation.
+The first version is one command, `craftrail status`. It reads acceptance criteria and accepted links from spec files, reads a JUnit XML report, prints each criterion's status with its reason, and exits non-zero if any criterion is not verified or waived. Run in CI, it becomes the gate. Its requirements and acceptance criteria are in [feature 002](https://github.com/kshitijv97/craft-rail/blob/main/specs/002-evidence-gated-status/spec.md), which is approved. Its technical plan and the spec-file format (ADR-015) are proposed and await approval before implementation starts.
 
 It will not do these things:
 
