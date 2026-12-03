@@ -10,11 +10,16 @@ This section documents how the CraftRail repository itself is organized, built, 
 | Repository layout | Framework docs, starter project docs, specs, templates, scripts, and tests | [Repository structure](../framework/repository-structure.md) |
 | Python tools | Feature initializer and structural documentation validator using the standard library | [Python quality checks](../framework/python-quality.md) and [validator boundaries](../framework/validation.md) |
 | Automated checks | Ruff, Mypy strict mode, pytest coverage, pre-commit, Actionlint, GitHub Actions | [Python quality checks](../framework/python-quality.md) |
-| Documentation website | Zensical reads canonical Markdown and builds static pages; Vercel serves `site/` | [Documentation site](../framework/documentation-site.md) |
+| Marketing and documentation website | The root page introduces CraftRail; separate sections hold adoption and implementation docs. Zensical builds canonical Markdown to static pages and Vercel serves `site/` | [Documentation site](../framework/documentation-site.md) |
 | Agent neutrality | `AGENTS.md` is canonical; `CLAUDE.md` imports it; OpenCode reads `AGENTS.md` directly | [Agent compatibility](../framework/agent-compatibility.md) |
 | Local knowledge retrieval | Dependency-free reader plus optional stdio MCP adapter and Claude Code plugin | [MCP integration](../framework/mcp-integration.md) |
+| Contributor and agent setup | Issues in GitHub via `gh`, five triage labels, CraftRail's own glossary and ADRs kept apart from adopter starter content, and the repository-root `CODING_STANDARDS.md` and `REVIEW.md` | [Issue tracker](../agents/issue-tracker.md), [triage labels](../agents/triage-labels.md), [domain docs](../agents/domain.md) |
 
 The Python MCP adapter follows the current [official Python SDK](https://github.com/modelcontextprotocol/python-sdk) API and remains an optional extra. The core package keeps its Python 3.10 baseline; the current MCP SDK requires Python 3.11 or newer. The Claude Code plugin follows the documented plugin manifest and MCP configuration format; direct host verification remains pending.
+
+## Known flaws and remediation plan
+
+The [critical review](critical-review.md) lists verified weaknesses in the validator, initializer, templates, approval model, and template distribution, with proposed remediations and the owner decisions they need.
 
 ## Build and test the repository
 
@@ -31,7 +36,7 @@ The checks type-check `scripts/` and `tests/`, run 26 unit tests, require at lea
 
 ## Maintain the documentation site
 
-The website is a presentation layer over `docs/`, not another source of truth. Edit Markdown, update the explicit navigation in `zensical.toml` when adding a page, run a strict site build, and deploy to Vercel. GitHub Actions builds the site but does not currently publish it; publication uses the authenticated Vercel CLI. The [deployment guide](../framework/documentation-site.md) explains the architecture and the current separation work tracked as `TD-001` in the repository-root `ROADMAP.md`.
+The marketing page and detailed guides are presentation layers over `docs/`, not separate sources of truth. Edit Markdown, update the explicit navigation in `zensical.toml` when adding a page, run a strict site build, and deploy to Vercel. GitHub Actions builds the site but does not currently publish it; publication uses the authenticated Vercel CLI. The [deployment guide](../framework/documentation-site.md) explains the architecture and the current separation work tracked as `TD-001` in the repository-root `ROADMAP.md`.
 
 ## Contribute and release
 
