@@ -1,0 +1,1 @@
+<?xml version="1.0"?><testsuites><testsuite name="outer"><testsuite name="inner"><testcase classname="a.B" name="t1"/></testsuite><testcase classname="a.B" name="t2"/></testsuite><testsuite name="second"><testcase classname="a.C" name="t3"/></testsuite></testsuites>

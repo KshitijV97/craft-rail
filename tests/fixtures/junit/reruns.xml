@@ -1,0 +1,1 @@
+<testsuite name="s"><testcase classname="c" name="rerun_failure"><rerunFailure message="a"/><rerunError message="b"/></testcase><testcase classname="c" name="flaky"><flakyFailure message="a"/></testcase><testcase classname="c" name="flaky_error"><flakyError message="a"/></testcase><testcase classname="c" name="always_bad"><failure/><rerunFailure/></testcase></testsuite>
