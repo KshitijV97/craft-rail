@@ -82,6 +82,7 @@ features = [
   "toc.follow",
 ]
 favicon = "images/favicon.svg"
+custom_dir = "overrides"
 
 [project.markdown_extensions]
 pymdownx.superfences.custom_fences = [
