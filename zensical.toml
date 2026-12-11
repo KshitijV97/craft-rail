@@ -74,3 +74,5 @@ custom_fences = [
 ]
 [project.markdown_extensions.pymdownx.tasklist]
 custom_checkbox = true
+# Shows decisions by title instead of ADR number; needs PYTHONPATH=tools/docs.
+[project.markdown_extensions.craftrail_docs]
