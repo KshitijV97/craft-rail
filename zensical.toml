@@ -1,0 +1,76 @@
+[project]
+site_name = "CraftRail"
+site_description = "A deterministic verification gate for AI coding agents."
+site_url = "https://kshitijv97.github.io/craft-rail/"
+repo_url = "https://github.com/KshitijV97/craft-rail"
+repo_name = "KshitijV97/craft-rail"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+site_dir = "site"
+strict = true
+nav = [
+  { "Home" = "index.md" },
+  { "Roadmap" = [
+    "roadmap.md",
+    { "M1 plan" = "plans/m1.md" },
+  ] },
+  { "Decisions" = [
+    "adr/README.md",
+    "adr/ADR-002-evidence-gated-acceptance-is-the-core.md",
+    "adr/ADR-003-verification-status-is-computed.md",
+    "adr/ADR-004-evidence-is-fresh-only-at-its-commit.md",
+    "adr/ADR-005-craftrail-ships-as-an-installable-cli.md",
+    "adr/ADR-006-acceptance-is-recorded-on-the-protected-branch.md",
+    "adr/ADR-007-acceptance-criteria-declare-a-required-verification-level.md",
+    "adr/ADR-008-links-live-in-spec-files-and-evidence-comes-from-junit.md",
+    "adr/ADR-009-failing-outranks-waived-and-levels-form-one-chain.md",
+    "adr/ADR-010-craftrail-is-the-verification-loop-for-software-factories.md",
+    "adr/ADR-011-craftrail-conventions-stay-its-lifecycle-becomes-a-reference.md",
+    "adr/ADR-012-acceptance-criteria-live-in-craftrail-spec-files.md",
+    "adr/ADR-013-the-cli-output-is-the-integration-contract.md",
+    "adr/ADR-014-acceptance-changes-are-flagged-for-human-review.md",
+    "adr/ADR-015-criteria-links-and-waivers-are-written-as-markdown-in-the-feature-folder.md",
+    "adr/ADR-016-craftrail-ships-as-a-single-static-go-binary.md",
+    "adr/ADR-017-criteria-may-be-written-in-markdown-yaml-or-json.md",
+    "adr/ADR-018-requirement-quality-rules-are-deterministic-and-gate-verification.md",
+    "adr/ADR-019-importers-read-criteria-in-place-or-as-pinned-snapshots.md",
+    "adr/ADR-020-ci-computes-the-authoritative-verdict.md",
+    "adr/ADR-021-an-optional-independent-reviewer-may-accept-links.md",
+    "adr/ADR-022-runtime-evidence-is-consumed-not-orchestrated.md",
+    "adr/ADR-023-unverifiable-status-and-new-reason-codes.md",
+    "adr/ADR-024-the-agent-loop-runs-through-thin-optional-adapters.md",
+    "adr/ADR-025-craftrail-restarts-as-a-fresh-repository.md",
+    "adr/ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md",
+  ] },
+]
+
+[project.theme]
+features = [
+  "navigation.sections",
+  "navigation.path",
+  "navigation.footer",
+  "navigation.top",
+  "toc.follow",
+  "content.action.edit",
+]
+
+# Listing any extension replaces the defaults, so the usual set is spelled out.
+[project.markdown_extensions.abbr]
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+[project.markdown_extensions.pymdownx.tasklist]
+custom_checkbox = true

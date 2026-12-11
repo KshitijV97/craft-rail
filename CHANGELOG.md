@@ -9,3 +9,4 @@ All notable changes are recorded here. The project follows semantic versioning; 
 - M0: ADR-002 to ADR-015 carried over from the archived repository with supersession notes; ADR-016 to ADR-025 record the decisions of 10–11 December 2026.
 - M0: Draft JSON Schema for feature files, an example feature, and the glossary.
 - ADR-026: CraftRail is set up by agents from an agent-first setup file, with a public site, setup commands and a read-only MCP server planned for M3. The repository is now public.
+- Docs: documentation site built with Zensical and published to GitHub Pages at <https://kshitijv97.github.io/craft-rail/> by the `docs` workflow; pull requests that touch the docs get a strict build check. The archived repository's site now redirects here.

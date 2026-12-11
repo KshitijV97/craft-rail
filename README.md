@@ -2,6 +2,8 @@
 
 **A deterministic verification gate for AI coding agents.**
 
+Documentation: **<https://kshitijv97.github.io/craft-rail/>**
+
 Agents build the software. CraftRail decides, for each acceptance criterion at each commit, whether real evidence proves it, and tells the agent what's missing when it doesn't. Humans accept which checks count as evidence and which criteria may go unverified. Nothing else gets a vote: not the agent's claim, not a model's opinion.
 
 > **Status: pre-alpha (M0).** Only the command skeleton exists today: `craftrail --version`. The verification engine is being built milestone by milestone; see the [roadmap](docs/roadmap.md).
@@ -48,6 +50,7 @@ examples/         Example feature files
 docs/adr/         Architecture decisions (start with ADR-002 and ADR-025)
 docs/roadmap.md   Milestones M0 to M8 and their exit criteria
 scripts/          Release build script
+zensical.toml     Documentation site config and navigation
 GLOSSARY.md       CraftRail's vocabulary
 ```
 
@@ -64,6 +67,14 @@ go test ./...
 ```bash
 scripts/build-release.sh v0.0.0-dev
 ```
+
+Preview the documentation site (Python 3.10 or later; the site tool is not a dependency of the binary):
+
+```bash
+python3 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.txt && .venv-docs/bin/zensical serve
+```
+
+Pages and navigation are listed in `zensical.toml`; a new page in `docs/` must be added to its `nav`. The `docs` workflow publishes `main` to GitHub Pages.
 
 Contributors and coding agents: read [AGENTS.md](AGENTS.md) first.
 
