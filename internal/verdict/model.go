@@ -67,8 +67,8 @@ const (
 // (ADR-013, ADR-023). It is empty for verified and waived criteria.
 type Reason string
 
-// Reason codes produced by Compute. link-unaccepted, artifact-missing and
-// quality-error are added in M2, M6 and M4.
+// Reason codes produced by Compute. artifact-missing and quality-error are
+// added in M6 and M4.
 const (
 	NoReason      Reason = ""
 	NoLink        Reason = "no-link"
@@ -79,6 +79,9 @@ const (
 	Flaky         Reason = "flaky"
 	BelowLevel    Reason = "below-level"
 	CheckNotFound Reason = "check-not-found"
+	// LinkUnaccepted: a link would count for the criterion but none is
+	// accepted yet, because each exists only on the branch (ADR-014, ADR-023).
+	LinkUnaccepted Reason = "link-unaccepted"
 )
 
 // Criterion is an acceptance criterion and the level it requires.
@@ -92,22 +95,27 @@ type Criterion struct {
 // across features.
 func (c Criterion) Key() string { return c.Feature + ":" + c.ID }
 
-// Link is an accepted verification link: Check counts as evidence for the
-// criterion whose key is Criterion. Level is the level the link declares for
-// the check.
+// Link is a verification link: Check counts as evidence for the criterion
+// whose key is Criterion once the link is accepted. Level is the level the
+// link declares for the check. Proposed is true for a link that is not on the
+// protected base branch in this exact form (ADR-006, ADR-014): it never counts
+// as evidence, and only explains a link-unaccepted reason.
 type Link struct {
 	Criterion string
 	Check     string
 	Level     Level
+	Proposed  bool
 }
 
-// Waiver is an accepted waiver: a named human accepts that the criterion with
-// key Criterion goes unverified.
+// Waiver records that a named human accepts that the criterion with key
+// Criterion goes unverified. A Proposed waiver is ignored until it is
+// accepted on the protected base branch.
 type Waiver struct {
 	Criterion string
 	Approver  string
 	Reason    string
 	Scope     string
+	Proposed  bool
 }
 
 // Result is one run of one check, stamped by CraftRail with the commit it

@@ -82,8 +82,14 @@ func statusFor(c Criterion, links []Link, waived bool, results []Result, head st
 		}
 	}
 
-	var counting, below []Link
+	var counting, below, proposed []Link
 	for _, l := range links {
+		if l.Proposed {
+			if LevelSatisfies(l.Level, c.RequiredLevel) {
+				proposed = append(proposed, l)
+			}
+			continue
+		}
 		if LevelSatisfies(l.Level, c.RequiredLevel) {
 			counting = append(counting, l)
 		} else {
@@ -124,6 +130,15 @@ func statusFor(c Criterion, links []Link, waived bool, results []Result, head st
 	if waived {
 		return done(Waived, NoReason, nil)
 	}
+	// A proposed link that would count tells the agent the next step is
+	// acceptance, not another link (ADR-014).
+	if len(proposed) > 0 {
+		checks := make([]string, 0, len(proposed))
+		for _, l := range proposed {
+			checks = append(checks, l.Check)
+		}
+		return done(Pending, LinkUnaccepted, checks)
+	}
 	if len(below) > 0 {
 		checks := make([]string, 0, len(below))
 		for _, l := range below {
@@ -135,9 +150,10 @@ func statusFor(c Criterion, links []Link, waived bool, results []Result, head st
 }
 
 // Compute returns one status per criterion, ordered by feature then criterion
-// ID. links and waivers must already be accepted; deciding that is the
-// caller's job (ADR-006, ADR-014). Only results stamped with head count as
-// fresh evidence.
+// ID. Only accepted links and waivers count; deciding which are proposed is
+// the caller's job (ADR-006, ADR-014). A criterion with no accepted link that
+// counts but a proposed one that would is pending with reason
+// link-unaccepted. Only results stamped with head count as fresh evidence.
 //
 // It returns an error wrapping ErrInput when two criteria share a key, or
 // when a link or waiver names a criterion that is not in criteria.
@@ -174,7 +190,9 @@ func Compute(criteria []Criterion, links []Link, waivers []Waiver, results []Res
 		if !known[w.Criterion] {
 			return nil, fmt.Errorf("%w: waiver names unknown criterion: %s", ErrInput, w.Criterion)
 		}
-		waived[w.Criterion] = true
+		if !w.Proposed {
+			waived[w.Criterion] = true
+		}
 	}
 
 	out := make([]CriterionStatus, 0, len(ordered))
