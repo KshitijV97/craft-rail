@@ -64,6 +64,19 @@ func Files(f Form) []string {
 	}
 }
 
+// Adopted reports whether dir holds any feature file. A folder without one
+// has not adopted the format: it is reported and skipped, not judged
+// (ADR-015). A folder with a stray feature.yml counts as adopted, so that
+// Detect can explain it.
+func Adopted(dir string) bool {
+	at := func(name string) string { return filepath.Join(dir, name) }
+	if exists(at(YAMLFile)) || exists(at(JSONFile)) || exists(at("feature.yml")) {
+		return true
+	}
+	data, err := os.ReadFile(at(VerificationFile))
+	return err == nil && feature.HasLinksHeading(string(data))
+}
+
 // Detect reports which form the folder uses. It is an input error if the
 // folder holds none, or more than one.
 func Detect(dir string) (Form, error) {

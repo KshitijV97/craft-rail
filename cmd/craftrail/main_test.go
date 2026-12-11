@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -151,4 +153,111 @@ func TestConvert(t *testing.T) {
 			t.Errorf("stderr = %q, want prefix %q", stderr.String(), want)
 		}
 	})
+}
+
+// statusRepo makes a git repository with the guest-checkout feature in YAML
+// and returns it with a JUnit report kept outside it.
+func statusRepo(t *testing.T) (string, string) {
+	t.Helper()
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	base := t.TempDir()
+	repo := filepath.Join(base, "repo")
+	src := filepath.Join("..", "..", "internal", "featuredir", "testdata", "equivalent", "yaml", "002-guest-checkout", "feature.yaml")
+	data, err := os.ReadFile(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := filepath.Join(repo, "specs", "002-guest-checkout", "feature.yaml")
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"init", "-q"}, {"add", "-A"}, {"-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "init"}} {
+		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_SYSTEM="+os.DevNull)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	report := filepath.Join(base, "junit.xml")
+	if err := os.WriteFile(report, []byte(`<testsuite><testcase classname="tests.checkout.GuestTests" name="test_card_payment_creates_order"/></testsuite>`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return repo, report
+}
+
+func TestStatus(t *testing.T) {
+	repo, report := statusRepo(t)
+
+	t.Run("json on stdout, exit 1", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		code := run([]string{"status", "--repo", repo, "--junit", report, "--format", "json"}, &stdout, &stderr)
+		if code != 1 {
+			t.Fatalf("exit %d, stderr %s", code, stderr.String())
+		}
+		var doc struct {
+			Schema   string `json:"schema"`
+			ExitCode int    `json:"exit_code"`
+		}
+		if err := json.Unmarshal(stdout.Bytes(), &doc); err != nil {
+			t.Fatalf("stdout is not JSON: %v\n%s", err, stdout.String())
+		}
+		if doc.Schema != "craftrail.status/1" || doc.ExitCode != 1 {
+			t.Errorf("doc = %+v", doc)
+		}
+	})
+
+	t.Run("text by default", func(t *testing.T) {
+		var stdout, stderr bytes.Buffer
+		run([]string{"status", "--repo", repo, "--junit", report}, &stdout, &stderr)
+		if !strings.Contains(stdout.String(), "002-guest-checkout:AC-001  verified") {
+			t.Errorf("stdout = %s", stdout.String())
+		}
+	})
+
+	t.Run("warnings go to stderr only", func(t *testing.T) {
+		if err := os.MkdirAll(filepath.Join(repo, "specs", "003-later"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { os.RemoveAll(filepath.Join(repo, "specs", "003-later")) })
+		var stdout, stderr bytes.Buffer
+		run([]string{"status", "--repo", repo, "--format", "json"}, &stdout, &stderr)
+		if !strings.Contains(stderr.String(), "craftrail: warning: not adopted, so not judged: 003-later") {
+			t.Errorf("stderr = %q", stderr.String())
+		}
+		if !json.Valid(stdout.Bytes()) {
+			t.Error("stdout is not valid JSON")
+		}
+	})
+
+	tests := []struct {
+		name       string
+		args       []string
+		wantCode   int
+		wantStderr string
+	}{
+		{"help", []string{"status", "-h"}, exitOK, "Usage:"},
+		{"unknown format", []string{"status", "--repo", repo, "--format", "xml"}, exitInvalidInput, `unknown format "xml"`},
+		{"stray argument", []string{"status", "--repo", repo, report}, exitInvalidInput, "give reports with --junit"},
+		{"missing report", []string{"status", "--repo", repo, "--junit", filepath.Join(repo, "nope.xml")}, exitInvalidInput, "nope.xml: cannot read report"},
+		{"not a repository", []string{"status", "--repo", filepath.Join(t.TempDir(), "missing")}, exitInvalidInput, "not a git repository"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			if code := run(tt.args, &stdout, &stderr); code != tt.wantCode {
+				t.Errorf("exit code = %d, want %d", code, tt.wantCode)
+			}
+			if !strings.Contains(stderr.String(), tt.wantStderr) {
+				t.Errorf("stderr = %q, want it to contain %q", stderr.String(), tt.wantStderr)
+			}
+			if tt.wantCode == exitInvalidInput && stdout.Len() != 0 {
+				t.Errorf("stdout = %q, want nothing on invalid input", stdout.String())
+			}
+		})
+	}
 }
