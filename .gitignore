@@ -16,3 +16,4 @@
 # Documentation site
 /site/
 /.venv-docs/
+__pycache__/
