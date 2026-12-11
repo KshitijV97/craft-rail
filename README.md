@@ -66,7 +66,7 @@ craftrail --version
 
 ```text
 cmd/craftrail/    The CLI entry point
-internal/         Feature files in three forms, and the verdict rules
+internal/         Feature files in three forms, JUnit evidence and git, and the verdict rules
 schema/           JSON Schema for feature files (draft) and its Go embedding
 examples/         Example feature files
 docs/adr/         Architecture decisions (start with ADR-002 and ADR-025)

@@ -1,0 +1,1 @@
+<testsuite name="bare"><testcase classname="x.Y" name="ok"/><testcase name="no_class"/></testsuite>
