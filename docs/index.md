@@ -4,8 +4,8 @@
 
 Agents build the software. CraftRail decides, for each acceptance criterion at each commit, whether real evidence proves it, and tells the agent what's missing when it doesn't. Humans accept which checks count as evidence and which criteria may go unverified. Nothing else gets a vote: not the agent's claim, not a model's opinion.
 
-!!! note "Status: pre-alpha (v0.2.0)"
-    v0.2.0 completes M1: `craftrail status` computes an advisory verdict for every criterion at the current commit; the CI gate arrives in M2. The verification engine is being built milestone by milestone; see the [roadmap](roadmap.md).
+!!! note "Status: pre-alpha (v0.3.0)"
+    v0.3.0 completes M2: `craftrail status` computes a verdict for every criterion at the current commit. On a pull request, it counts only links and waivers already on the protected base branch and flags every acceptance change for a human. The CraftRail GitHub Action makes CI's verdict the merge gate. The verification engine is being built milestone by milestone; see the [roadmap](roadmap.md).
 
 ## How it will work
 
