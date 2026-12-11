@@ -3,7 +3,7 @@
 - **Status:** accepted; amended by ADR-021
 - **Date:** 2026-11-17
 - **Decision owner:** CraftRail project owner
-- **Related:** [ADR-002](ADR-002-evidence-gated-acceptance-is-the-core.md), [GLOSSARY.md](../../GLOSSARY.md), critical review finding F-05 (approval is an editable string)
+- **Related:** [ADR-002](ADR-002-evidence-gated-acceptance-is-the-core.md), [GLOSSARY.md](https://github.com/KshitijV97/craft-rail/blob/main/GLOSSARY.md), critical review finding F-05 (approval is an editable string)
 
 ## Context and forces
 

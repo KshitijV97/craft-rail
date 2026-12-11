@@ -1,0 +1,3 @@
+# Documentation-site build tool, used only by the docs workflow and local previews.
+# The Go binary does not depend on it. Pinned so local and CI builds match.
+zensical==0.1.0

@@ -3,7 +3,7 @@
 - **Status:** accepted; amended by ADR-018 and ADR-019
 - **Date:** 2026-11-17
 - **Decision owner:** CraftRail project owner
-- **Related:** [ADR-003](ADR-003-verification-status-is-computed.md), [GLOSSARY.md](../../GLOSSARY.md), product vision and discovery brief (discovery session 2026-11-17), critical review findings F-01, F-05, F-06 (`docs/critical-review` branch)
+- **Related:** [ADR-003](ADR-003-verification-status-is-computed.md), [GLOSSARY.md](https://github.com/KshitijV97/craft-rail/blob/main/GLOSSARY.md), product vision and discovery brief (discovery session 2026-11-17), critical review findings F-01, F-05, F-06 (`docs/critical-review` branch)
 
 ## Context and forces
 
