@@ -85,11 +85,13 @@ cmd/craftrail/    The CLI entry point
 internal/         Feature files in three forms, JUnit evidence and git, and the verdict rules
 schema/           JSON Schema for feature files (draft) and its Go embedding
 examples/         Example feature files
+specs/            This repository's own feature files, checked by craftrail status in CI
 docs/adr/         Architecture decisions (start with ADR-002 and ADR-025)
 docs/roadmap.md   Milestones M0 to M8 and their exit criteria
 scripts/          Release build script
 ops/              Redirect for the archived docs site on Vercel
 tools/docs/       Markdown extension for the documentation site
+tools/gojunit/    Converts go test -json to JUnit for CI
 zensical.toml     Documentation site config and navigation
 GLOSSARY.md       CraftRail's vocabulary
 ```
