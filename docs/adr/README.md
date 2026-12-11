@@ -2,7 +2,7 @@
 
 Each record is named `ADR-NNN-short-title.md`. Accepted ADRs are historical records: to change a decision, write a new ADR that supersedes or amends it, and add a forward note to the old one. Never rewrite an accepted decision to match the code.
 
-ADR-002 to ADR-015 come from the [archived original repository](https://github.com/KshitijV97/craft-rail-framework-archive) and were reconfirmed on 10–11 December 2026. ADR-016 to ADR-025 record the decisions made then. ADR-001 (the Studio proposal) is retired.
+ADR-002 to ADR-015 come from the [archived original repository](https://github.com/KshitijV97/craft-rail-framework-archive) and were reconfirmed on 10–11 December 2026. ADR-016 to ADR-025 record the decisions made then; ADR-026 followed the same day. ADR-001 (the Studio proposal) is retired.
 
 | ADR | Decision | Status |
 |---|---|---|
@@ -28,5 +28,6 @@ ADR-002 to ADR-015 come from the [archived original repository](https://github.c
 | [ADR-021](ADR-021-an-optional-independent-reviewer-may-accept-links.md) | An optional independent reviewer may accept links | accepted |
 | [ADR-022](ADR-022-runtime-evidence-is-consumed-not-orchestrated.md) | Runtime evidence is consumed, not orchestrated | accepted |
 | [ADR-023](ADR-023-unverifiable-status-and-new-reason-codes.md) | A sixth status, unverifiable, and new reason codes | accepted |
-| [ADR-024](ADR-024-the-agent-loop-runs-through-thin-optional-adapters.md) | The agent loop runs through thin, optional adapters | accepted |
-| [ADR-025](ADR-025-craftrail-restarts-as-a-fresh-repository.md) | CraftRail restarts as a fresh repository | accepted |
+| [ADR-024](ADR-024-the-agent-loop-runs-through-thin-optional-adapters.md) | The agent loop runs through thin, optional adapters | accepted; amended by ADR-026 |
+| [ADR-025](ADR-025-craftrail-restarts-as-a-fresh-repository.md) | CraftRail restarts as a fresh repository | accepted; amended by ADR-026 |
+| [ADR-026](ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md) | CraftRail is set up by agents from an agent-first setup file | accepted |
