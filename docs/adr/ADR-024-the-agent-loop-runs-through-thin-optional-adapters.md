@@ -1,6 +1,6 @@
 # ADR-024: The agent loop runs through thin, optional adapters
 
-- **Status:** accepted
+- **Status:** accepted; amended by ADR-026
 - **Date:** 2026-12-11
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-010](ADR-010-craftrail-is-the-verification-loop-for-software-factories.md), [ADR-013](ADR-013-the-cli-output-is-the-integration-contract.md), [ADR-020](ADR-020-ci-computes-the-authoritative-verdict.md)
@@ -33,3 +33,5 @@ The loop should feel seamless: an agent should hear "not proven, here's why" bef
 ## Supersedes / superseded by
 
 None.
+
+Amended by [ADR-026](ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md): adds the `craftrail mcp` server and the agent setup commands (`guide`, `schema`, `doctor`, `init --agent`).

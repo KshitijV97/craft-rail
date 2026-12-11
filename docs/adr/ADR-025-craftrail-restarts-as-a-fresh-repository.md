@@ -1,6 +1,6 @@
 # ADR-025: CraftRail restarts as a fresh repository
 
-- **Status:** accepted
+- **Status:** accepted; amended by ADR-026
 - **Date:** 2026-12-11
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-010](ADR-010-craftrail-is-the-verification-loop-for-software-factories.md), [ADR-011](ADR-011-craftrail-conventions-stay-its-lifecycle-becomes-a-reference.md), [ADR-016](ADR-016-craftrail-ships-as-a-single-static-go-binary.md)
@@ -32,3 +32,5 @@ The original repository combined a template, a nine-step lifecycle, starter docu
 ## Supersedes / superseded by
 
 Supersedes in part [ADR-011](ADR-011-craftrail-conventions-stay-its-lifecycle-becomes-a-reference.md).
+
+Amended by [ADR-026](ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md): the repository is public, and a public GitHub Pages site hosts the agent setup file and `llms.txt`.
