@@ -65,8 +65,11 @@ func (r *jsonReader) token() (json.Token, Pos, error) {
 			line := 1 + bytes.Count(r.data[:off], []byte("\n"))
 			return nil, Pos{}, errorf(Pos{File: r.path, Line: line}, "invalid JSON: %v", syntax)
 		}
-		if err == io.EOF {
-			return nil, Pos{}, errorf(r.at(), "invalid JSON: unexpected end of file")
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+			// The decoder's offset at end of input differs between Go
+			// versions; the end of the file is its last line either way.
+			last := Pos{File: r.path, Line: 1 + bytes.Count(r.data, []byte("\n"))}
+			return nil, Pos{}, errorf(last, "invalid JSON: unexpected end of file")
 		}
 		return nil, Pos{}, errorf(r.at(), "invalid JSON: %v", err)
 	}
