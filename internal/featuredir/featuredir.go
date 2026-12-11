@@ -68,58 +68,93 @@ func Files(f Form) []string {
 // has not adopted the format: it is reported and skipped, not judged
 // (ADR-015). A folder with a stray feature.yml counts as adopted, so that
 // Detect can explain it.
-func Adopted(dir string) bool {
-	at := func(name string) string { return filepath.Join(dir, name) }
-	if exists(at(YAMLFile)) || exists(at(JSONFile)) || exists(at("feature.yml")) {
+func Adopted(dir string) bool { return OnDisk(dir).Adopted() }
+
+// Folder is a feature folder read through a file system, so a feature can be
+// read from disk or from a git commit alike.
+type Folder struct {
+	// FS holds the folder's files at its root.
+	FS fs.FS
+	// ID is the feature ID, the folder's name.
+	ID string
+	// Name is how messages name the folder, and File how they name one of
+	// its files.
+	Name string
+	File func(name string) string
+}
+
+// OnDisk is the feature folder dir on the local file system.
+func OnDisk(dir string) Folder {
+	return Folder{
+		FS:   os.DirFS(dir),
+		ID:   filepath.Base(filepath.Clean(dir)),
+		Name: dir,
+		File: func(name string) string { return filepath.Join(dir, name) },
+	}
+}
+
+func (f Folder) exists(name string) bool {
+	_, err := fs.Stat(f.FS, name)
+	return err == nil
+}
+
+// Adopted reports whether the folder holds any feature file; see Adopted.
+func (f Folder) Adopted() bool {
+	if f.exists(YAMLFile) || f.exists(JSONFile) || f.exists("feature.yml") {
 		return true
 	}
-	data, err := os.ReadFile(at(VerificationFile))
+	data, err := fs.ReadFile(f.FS, VerificationFile)
 	return err == nil && feature.HasLinksHeading(string(data))
 }
 
 // Detect reports which form the folder uses. It is an input error if the
 // folder holds none, or more than one.
-func Detect(dir string) (Form, error) {
-	at := func(name string) string { return filepath.Join(dir, name) }
-	if exists(at("feature.yml")) {
-		return "", &feature.Error{File: at("feature.yml"), Line: 1, Msg: "rename this file to " + YAMLFile}
+func Detect(dir string) (Form, error) { return OnDisk(dir).Detect() }
+
+// Detect reports which form the folder uses; see Detect.
+func (f Folder) Detect() (Form, error) {
+	if f.exists("feature.yml") {
+		return "", &feature.Error{File: f.File("feature.yml"), Line: 1, Msg: "rename this file to " + YAMLFile}
 	}
 	var found []Form
-	if exists(at(YAMLFile)) {
+	if f.exists(YAMLFile) {
 		found = append(found, YAML)
 	}
-	if exists(at(JSONFile)) {
+	if f.exists(JSONFile) {
 		found = append(found, JSON)
 	}
-	if data, err := os.ReadFile(at(VerificationFile)); err == nil && feature.HasLinksHeading(string(data)) {
+	if data, err := fs.ReadFile(f.FS, VerificationFile); err == nil && feature.HasLinksHeading(string(data)) {
 		found = append(found, Markdown)
 	}
 	switch len(found) {
 	case 1:
 		return found[0], nil
 	case 0:
-		return "", &feature.Error{File: dir, Line: 1, Msg: fmt.Sprintf(
+		return "", &feature.Error{File: f.Name, Line: 1, Msg: fmt.Sprintf(
 			"no feature file: expected %s, %s, or a %s with a \"## %s\" heading", YAMLFile, JSONFile, VerificationFile, feature.LinksHeading)}
 	}
 	names := make([]string, len(found))
-	for i, f := range found {
-		names[i] = strings.Join(Files(f), " and ")
+	for i, form := range found {
+		names[i] = strings.Join(Files(form), " and ")
 	}
 	sort.Strings(names)
-	return "", &feature.Error{File: dir, Line: 1, Msg: "a feature uses exactly one form, but this folder has " + strings.Join(names, ", ")}
+	return "", &feature.Error{File: f.Name, Line: 1, Msg: "a feature uses exactly one form, but this folder has " + strings.Join(names, ", ")}
 }
 
 // Load reads the feature in dir, whatever its form. The folder's name is the
 // feature ID; a YAML or JSON file must name the same ID.
-func Load(dir string) (feature.Feature, Form, error) {
-	form, err := Detect(dir)
+func Load(dir string) (feature.Feature, Form, error) { return OnDisk(dir).Load() }
+
+// Load reads the feature in the folder; see Load.
+func (fo Folder) Load() (feature.Feature, Form, error) {
+	form, err := fo.Detect()
 	if err != nil {
 		return feature.Feature{}, "", err
 	}
-	id := filepath.Base(filepath.Clean(dir))
+	id := fo.ID
 	read := func(name string) ([]byte, string, error) {
-		path := filepath.Join(dir, name)
-		data, err := readCapped(path)
+		path := fo.File(name)
+		data, err := readCapped(fo.FS, name, path)
 		return data, path, err
 	}
 	var f feature.Feature
@@ -198,7 +233,7 @@ func Write(dir string, f feature.Feature, form Form) ([]string, error) {
 		return nil, err
 	}
 	for _, name := range []string{SpecFile, VerificationFile, YAMLFile, JSONFile, "feature.yml"} {
-		if exists(filepath.Join(dir, name)) {
+		if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
 			return nil, fmt.Errorf("%s already exists; choose an output folder without feature files", filepath.Join(dir, name))
 		}
 	}
@@ -228,14 +263,10 @@ func writeNew(path string, data []byte) error {
 	return file.Close()
 }
 
-func exists(path string) bool {
-	_, err := os.Stat(path)
-	return err == nil
-}
-
-// readCapped reads a file of at most feature.MaxInputBytes.
-func readCapped(path string) ([]byte, error) {
-	file, err := os.Open(path)
+// readCapped reads the file name of fsys, of at most feature.MaxInputBytes;
+// path is how messages name it.
+func readCapped(fsys fs.FS, name, path string) ([]byte, error) {
+	file, err := fsys.Open(name)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, &feature.Error{File: path, Line: 1, Msg: "file is missing"}

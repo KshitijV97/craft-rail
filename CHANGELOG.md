@@ -6,6 +6,7 @@ All notable changes are recorded here. The project follows semantic versioning; 
 
 - M2 slice 1: links and waivers can be proposed. A proposed one never counts toward a status, and a criterion whose only qualifying link is proposed is `pending` with reason `link-unaccepted` (ADR-014, ADR-023). `internal/acceptance` compares a branch's links and waivers with the base's and lists every added, changed or removed one. Nothing calls it yet: `craftrail status --base` arrives in slice 3.
 - ADR-027 amends ADR-014: removing an acceptance criterion, or changing its required level or required artifacts, is also an acceptance change, so an agent can't turn a criterion green by weakening or deleting it. `internal/acceptance` reports these; a new or reworded criterion is not flagged.
+- M2 slice 2: `status.LoadBase` reads every feature at the merge base of a base ref and `HEAD` straight from git's object store, with nothing checked out or written. A malformed base file is reported as `SHA:specs/folder/file:line`; an unknown ref, a shallow clone without the merge base, and unrelated histories each get a message saying what to do. The git runner moves to `internal/gitrepo`, and feature folders can be loaded from memory as well as from disk.
 
 ## v0.2.0 (2026-12-11): M1, commit-bound verdict core
 
