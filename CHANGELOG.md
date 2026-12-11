@@ -1,17 +1,26 @@
 # Changelog
 
-All notable changes are recorded here. The project follows semantic versioning; nothing has been released yet.
+All notable changes are recorded here. The project follows semantic versioning; before 1.0, a minor version can change the command line and the JSON contract.
 
 ## Unreleased
+
+- M2 slice 1: links and waivers can be proposed. A proposed one never counts toward a status, and a criterion whose only qualifying link is proposed is `pending` with reason `link-unaccepted` (ADR-014, ADR-023). `internal/acceptance` compares a branch's links and waivers with the base's and lists every added, changed or removed one. Nothing calls it yet: `craftrail status --base` arrives in slice 3.
+
+## v0.2.0 (2026-12-11): M1, commit-bound verdict core
+
+`craftrail status` computes each acceptance criterion's status at the current commit from feature files and JUnit evidence, as text or as the `craftrail.status/1` JSON contract, with exit codes `0`, `1` and `2`. Verdicts are advisory until M2. This repository checks its own M1 criteria with it in CI.
+
+- ADR-026: CraftRail is set up by agents from an agent-first setup file, with a public site, setup commands and a read-only MCP server planned for M3. The repository is now public.
+- Docs: documentation site built with Zensical and published to GitHub Pages at <https://kshitijv97.github.io/craft-rail/> by the `docs` workflow; pull requests that touch the docs get a strict build check. The archived repository's site now redirects here.
+- M1 slice 1: the verification status rules in Go (`internal/verdict`): levels, outcomes, the five statuses and the reason codes, with `Compute` as one pure function. Ports the archived rules and their tests, and adds the `flaky` reason (ADR-023).
+- M1 slice 2: feature files in Markdown, YAML and JSON parse into one model, with malformed input rejected as `file:line` (exit `2`). `craftrail convert` moves a feature between forms. The YAML library is `go.yaml.in/yaml/v3` v3.0.6, confined to `internal/feature/yamlform`.
+- M1 slice 3: `internal/evidence` reads JUnit XML reports safely (size cap, no DTDs or entities) and stamps each run with the commit CraftRail observed from git, which is no commit when the working tree differs from `HEAD`, so such results are never fresh. Ports the archived JUnit and git test cases.
+- M1 slice 4: `craftrail status` finds the features under `specs/`, reads JUnit reports given with `--junit`, and prints each criterion's status and reason as text or as the `craftrail.status/1` JSON contract (`--format json`). It exits `0` when every criterion is verified or waived, `1` when one isn't, and `2` on invalid input. Local runs are labelled advisory (ADR-020). Two runs give byte-identical output, and a run leaves the repository untouched.
+- M1 slice 5: CraftRail checks its own M1 criteria (`specs/001-commit-bound-verdict-core`, 14 criteria linked to the Go tests). A new `dogfood` CI job converts `go test -json` to JUnit with `tools/gojunit` and puts the `craftrail status` verdict in the job summary; it is advisory until M2.
+
+## v0.1.0 (2026-12-11): M0, fresh repository and decisions
 
 - M0: Go module and `craftrail` command skeleton with `--version`, `version` and `help`; exit code `2` for invalid input (ADR-013).
 - M0: CI on macOS, Linux and Windows (gofmt, vet, tests, build) and a release dry run; tag-triggered release workflow publishing archives for six platforms with checksums.
 - M0: ADR-002 to ADR-015 carried over from the archived repository with supersession notes; ADR-016 to ADR-025 record the decisions of 10–11 December 2026.
 - M0: Draft JSON Schema for feature files, an example feature, and the glossary.
-- ADR-026: CraftRail is set up by agents from an agent-first setup file, with a public site, setup commands and a read-only MCP server planned for M3. The repository is now public.
-- Docs: documentation site built with Zensical and published to GitHub Pages at <https://kshitijv97.github.io/craft-rail/> by the `docs` workflow; pull requests that touch the docs get a strict build check. The archived repository's site now redirects here.
-- M1 slice 2: feature files in Markdown, YAML and JSON parse into one model, with malformed input rejected as `file:line` (exit `2`). `craftrail convert` moves a feature between forms. The YAML library is `go.yaml.in/yaml/v3` v3.0.6, confined to `internal/feature/yamlform`.
-- M1 slice 3: `internal/evidence` reads JUnit XML reports safely (size cap, no DTDs or entities) and stamps each run with the commit CraftRail observed from git, which is no commit when the working tree differs from `HEAD`, so such results are never fresh. Ports the archived JUnit and git test cases.
-- M1 slice 4: `craftrail status` finds the features under `specs/`, reads JUnit reports given with `--junit`, and prints each criterion's status and reason as text or as the `craftrail.status/1` JSON contract (`--format json`). It exits `0` when every criterion is verified or waived, `1` when one isn't, and `2` on invalid input. Local runs are labelled advisory (ADR-020). Two runs give byte-identical output, and a run leaves the repository untouched.
-- M1 slice 5: CraftRail checks its own M1 criteria (`specs/001-commit-bound-verdict-core`, 14 criteria linked to the Go tests). A new `dogfood` CI job converts `go test -json` to JUnit with `tools/gojunit` and puts the `craftrail status` verdict in the job summary; it is advisory until M2.
-- M2 slice 1: links and waivers can be proposed. A proposed one never counts toward a status, and a criterion whose only qualifying link is proposed is `pending` with reason `link-unaccepted` (ADR-014, ADR-023). `internal/acceptance` compares a branch's links and waivers with the base's and lists every added, changed or removed one. Nothing calls it yet: `craftrail status --base` arrives in slice 3.

@@ -6,7 +6,7 @@ Documentation: **<https://kshitijv97.github.io/craft-rail/>**
 
 Agents build the software. CraftRail decides, for each acceptance criterion at each commit, whether real evidence proves it, and tells the agent what's missing when it doesn't. Humans accept which checks count as evidence and which criteria may go unverified. Nothing else gets a vote: not the agent's claim, not a model's opinion.
 
-> **Status: pre-alpha (M1 in progress).** `craftrail status` computes an advisory verdict locally; the CI gate arrives in M2. The verification engine is being built milestone by milestone; see the [roadmap](docs/roadmap.md).
+> **Status: pre-alpha (v0.2.0, M1 done).** `craftrail status` computes an advisory verdict for every criterion at the current commit; the CI gate arrives in M2. The verification engine is being built milestone by milestone; see the [roadmap](docs/roadmap.md).
 
 ## How it will work
 
@@ -56,7 +56,7 @@ From source (Go 1.26 or later):
 go install github.com/KshitijV97/craft-rail/cmd/craftrail@latest
 ```
 
-Prebuilt binaries for macOS, Linux and Windows will be attached to each [GitHub release](https://github.com/KshitijV97/craft-rail/releases), with a `checksums.txt`.
+Prebuilt binaries for macOS, Linux and Windows are attached to each [GitHub release](https://github.com/KshitijV97/craft-rail/releases), with a `checksums.txt`.
 
 ```bash
 craftrail --version
