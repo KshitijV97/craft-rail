@@ -53,6 +53,9 @@ type Options struct {
 	// Base is the base branch to compare with, such as origin/main. Empty
 	// means acceptance is not checked: every link and waiver counts.
 	Base string
+	// CI marks the run as the CI verdict for the commit, which only the
+	// CraftRail GitHub Action sets (ADR-020). Every other run is advisory.
+	CI bool
 }
 
 // Report is the outcome of one run.
@@ -69,6 +72,8 @@ type Report struct {
 	Warnings   []string
 	// Features is the number of features judged.
 	Features int
+	// CI is true for the CI verdict for the commit; false means advisory.
+	CI bool
 
 	// Base is the base the branch was compared with; nil when acceptance
 	// was not checked.
@@ -232,7 +237,7 @@ func LoadBase(repo, ref string) (Base, error) {
 
 // Run computes the status of every criterion of the repository at HEAD.
 func Run(opts Options) (Report, error) {
-	var r Report
+	r := Report{CI: opts.CI}
 	commit, head, err := evidence.ObservedCommit(opts.Repo)
 	if err != nil {
 		return r, err

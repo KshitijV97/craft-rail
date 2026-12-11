@@ -18,5 +18,5 @@ Agreed on 11 December 2026. The five differentiators land in this order: commit-
 
 Settled in the [M1 plan](plans/m1.md): the YAML library (`go.yaml.in/yaml/v3`) and the YAML and JSON file names (`feature.yaml`, `feature.json`).
 
-- Homebrew tap location and the GitHub Action's repository, decided in M2 (proposals in the [M2 plan](plans/m2.md)).
+- Homebrew tap location, decided in M2 (proposal in the [M2 plan](plans/m2.md)). The GitHub Action lives at this repository's root.
 - Whether the MCP adapter uses the official Go MCP SDK (amending ADR-016) or a standard-library stdio implementation, decided in M3 (ADR-026).

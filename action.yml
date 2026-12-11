@@ -1,0 +1,113 @@
+name: CraftRail gate
+description: Decide from this run's JUnit evidence whether every acceptance criterion is proven at this commit, and flag acceptance changes for human review.
+author: KshitijV97
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  junit:
+    description: JUnit XML reports produced by this job, one path or glob per line, relative to working-directory.
+    required: true
+  base:
+    description: >-
+      Base ref to check acceptance against. Defaults to origin/<base branch> on
+      pull requests and to none elsewhere. An origin/ ref is fetched, with the
+      full history if the checkout is shallow, so the merge base is reachable.
+    required: false
+    default: ""
+  version:
+    description: >-
+      CraftRail release to install, such as v0.3.0. Defaults to the tag this
+      action is used at. The archive is checked against the release's
+      checksums.txt before it is extracted.
+    required: false
+    default: ""
+  go-source:
+    description: >-
+      Build CraftRail from this Go module directory instead of installing a
+      release. For testing CraftRail itself: a merge gate should use a release,
+      so the change under review cannot change the gate.
+    required: false
+    default: ""
+  working-directory:
+    description: Repository root to judge; features are read from its specs folder.
+    required: false
+    default: "."
+  fail-on-acceptance-changes:
+    description: >-
+      Fail the check on exit 3, acceptance changes present. Off by default: the
+      check passes with a warning, and required review of specs/ (CODEOWNERS)
+      is what makes a human look. Turn it on if nothing else routes such pull
+      requests to a human.
+    required: false
+    default: "false"
+  artifact-name:
+    description: Name of the uploaded artifact holding the verdict, the reports and their hashes.
+    required: false
+    default: craftrail-verdict
+
+outputs:
+  exit-code:
+    description: "craftrail status exit code: 0 satisfied, 1 work left, 2 invalid input, 3 acceptance changes need review."
+    value: ${{ steps.gate.outputs.exit-code }}
+  acceptance-changes:
+    description: "\"true\" when links, waivers or criteria changed against the base."
+    value: ${{ steps.gate.outputs.acceptance-changes }}
+  verdict:
+    description: Path to the JSON verdict (craftrail.status/2).
+    value: ${{ steps.gate.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install craftrail
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_GO_SOURCE: ${{ inputs.go-source }}
+        ACTION_REF: ${{ github.action_ref }}
+      run: '"$GITHUB_ACTION_PATH/scripts/action/install.sh"'
+
+    - name: Run craftrail status
+      id: gate
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_JUNIT: ${{ inputs.junit }}
+        INPUT_BASE: ${{ inputs.base }}
+        BASE_REF: ${{ github.base_ref }}
+      run: '"$GITHUB_ACTION_PATH/scripts/action/gate.sh"'
+
+    - name: Keep the verdict
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/craftrail-verdict/
+        if-no-files-found: ignore
+
+    - name: Decide
+      shell: bash
+      env:
+        CODE: ${{ steps.gate.outputs.exit-code }}
+        FAIL_ON_CHANGES: ${{ inputs.fail-on-acceptance-changes }}
+      run: |
+        case "$CODE" in
+          0) echo "CraftRail: every acceptance criterion is verified or waived." ;;
+          3)
+            if [ "$FAIL_ON_CHANGES" = "true" ]; then
+              echo "::error title=CraftRail::Acceptance changes need a human's review before merge."
+              exit 3
+            fi
+            echo "::warning title=CraftRail::Acceptance changes need a human's review before merge; see the job summary."
+            ;;
+          1)
+            echo "::error title=CraftRail::At least one acceptance criterion is not verified or waived; see the job summary."
+            exit 1
+            ;;
+          *)
+            echo "::error title=CraftRail::Invalid input or configuration (exit ${CODE:-unknown}); see the log."
+            exit 2
+            ;;
+        esac

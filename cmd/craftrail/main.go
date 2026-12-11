@@ -156,7 +156,7 @@ func reportError(stderr io.Writer, err error) int {
 }
 
 const statusUsage = `Usage:
-  craftrail status [--junit REPORT]... [--base REF] [--format text|json] [--repo DIR]
+  craftrail status [--junit REPORT]... [--base REF] [--format text|json] [--repo DIR] [--ci]
 
 Reads every feature under DIR/specs, reads the JUnit XML reports given with
 --junit, stamps their results with HEAD (or with no commit when tracked files
@@ -178,6 +178,11 @@ waivers; 3 acceptance changes need a human's review and nothing else is
 left; 0 every criterion is verified or waived. Diagnostics go to standard
 error.
 
+--ci labels the verdict as CI's verdict for the commit instead of advisory.
+The CraftRail GitHub Action sets it; it is refused unless the environment
+variable CI is "true". The label does not make a run trustworthy: what
+counts is that the merge gate requires the check from CI (ADR-020).
+
 Flags:
 `
 
@@ -196,6 +201,7 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 	format := fs.String("format", "text", "output format: text or json")
 	repo := fs.String("repo", ".", "repository root; features are read from its specs folder")
 	base := fs.String("base", "", "base branch to check acceptance against, such as origin/main")
+	ci := fs.Bool("ci", false, "label the verdict as CI's verdict for this commit (needs CI=true)")
 	fs.Usage = func() {
 		fmt.Fprint(stderr, statusUsage)
 		fs.PrintDefaults()
@@ -217,7 +223,11 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 	// Every error Run returns is invalid input or configuration: a malformed
 	// feature file or report, an unreadable file, a missing base, or a git
 	// failure.
-	report, err := status.Run(status.Options{Repo: *repo, JUnit: junit, Base: *base})
+	if *ci && os.Getenv("CI") != "true" {
+		fmt.Fprintln(stderr, "craftrail: --ci is for CI runs, where CI=true; run without it for an advisory verdict")
+		return exitInvalidInput
+	}
+	report, err := status.Run(status.Options{Repo: *repo, JUnit: junit, Base: *base, CI: *ci})
 	if err != nil {
 		return reportError(stderr, err)
 	}

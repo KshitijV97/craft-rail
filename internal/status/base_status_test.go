@@ -326,3 +326,17 @@ func TestMissingBaseIsAnError(t *testing.T) {
 	_, err := Run(Options{Repo: repo, JUnit: []string{report}, Base: "origin/main"})
 	wantGitError(t, err, "fetch it first")
 }
+
+// Only a run marked CI is labelled as the CI verdict; every other run is
+// advisory (ADR-020).
+func TestCIRunIsNotAdvisory(t *testing.T) {
+	repo, report := baseRepo(t, demoMain(), demoMain())
+	advisory := run(t, Options{Repo: repo, JUnit: []string{report}})
+	ci := run(t, Options{Repo: repo, JUnit: []string{report}, CI: true})
+	if !bytes.Contains(advisory.JSON(), []byte(`"advisory": true`)) || !bytes.Contains(advisory.Text(), []byte("(advisory: local runs never satisfy the merge gate)")) {
+		t.Error("a local run is not labelled advisory")
+	}
+	if !bytes.Contains(ci.JSON(), []byte(`"advisory": false`)) || !bytes.Contains(ci.Text(), []byte("(CI verdict for this commit)")) {
+		t.Error("a CI run is labelled advisory")
+	}
+}

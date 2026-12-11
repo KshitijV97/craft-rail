@@ -82,6 +82,26 @@ To move a feature between forms:
 craftrail convert --to yaml specs/001-account-recovery
 ```
 
+### In GitHub Actions
+
+The CraftRail gate is a GitHub Action in this repository. Run your tests with JUnit output, then:
+
+```yaml
+- uses: actions/checkout@v5
+- run: ./run-tests --junit-out "$RUNNER_TEMP/junit.xml" # your test command
+- uses: KshitijV97/craft-rail@v0.3.0 # a release tag; the first release with the action is v0.3.0
+  with:
+    junit: ${{ runner.temp }}/junit.xml
+```
+
+On a pull request it compares with `origin/<base branch>`, fetching the history it needs. Then it:
+
+- installs the release binary after checking it against the release's `checksums.txt`;
+- runs `craftrail status --ci` on your reports and writes the verdict to the job summary;
+- uploads the JSON verdict, the reports and their SHA-256 hashes as the `craftrail-verdict` artifact.
+
+The check fails on exit `1` (work left) and `2` (invalid input). On exit `3` it passes with a warning, because acceptance changes need a human, not more work. Have CODEOWNERS require review of `specs/`, or set `fail-on-acceptance-changes: true` if nothing else routes those pull requests to a person. See [`action.yml`](action.yml) for every input and output.
+
 ## Repository map
 
 ```text
@@ -92,7 +112,8 @@ examples/         Example feature files
 specs/            This repository's own feature files, checked by craftrail status in CI
 docs/adr/         Architecture decisions (start with ADR-002 and ADR-025)
 docs/roadmap.md   Milestones M0 to M8 and their exit criteria
-scripts/          Release build script
+action.yml        The CraftRail gate as a GitHub Action
+scripts/          Release build script, and the action's install and gate scripts
 ops/              Redirect for the archived docs site on Vercel
 tools/docs/       Markdown extension for the documentation site
 tools/gojunit/    Converts go test -json to JUnit for CI
