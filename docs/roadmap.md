@@ -16,7 +16,7 @@ Agreed on 11 December 2026. The five differentiators land in this order: commit-
 
 ## Open questions
 
-- File names and layout for the YAML and JSON forms (ADR-017). The draft schema proposes one file per feature.
-- Which maintained YAML library to pin. `gopkg.in/yaml.v3` is archived, so it is excluded; the M1 plan proposes `go.yaml.in/yaml/v3`.
+Settled in the [M1 plan](plans/m1.md): the YAML library (`go.yaml.in/yaml/v3`) and the YAML and JSON file names (`feature.yaml`, `feature.json`).
+
 - Homebrew tap location and the GitHub Action's repository, decided in M2.
 - Whether the MCP adapter uses the official Go MCP SDK (amending ADR-016) or a standard-library stdio implementation, decided in M3 (ADR-026).

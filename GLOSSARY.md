@@ -18,6 +18,10 @@ _Avoid_: Requirement Slice, slice, test case
 The unit of delivery that groups the requirements and acceptance criteria being changed together.
 _Avoid_: Slice, vertical slice (as a stored concept), epic
 
+**Feature file**:
+Where one feature's acceptance criteria, links and waivers are written, in exactly one of three forms: Markdown (`spec.md` and `verification.md`), YAML (`feature.yaml`) or JSON (`feature.json`). All three parse into the same model; `craftrail convert` moves a feature between them.
+_Avoid_: Spec file (for the YAML and JSON forms), manifest
+
 ### Verification
 
 **Check**:

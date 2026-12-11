@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "craftrail.feature/1",
+  "feature": {"id": "002-guest-checkout", "title": "Guest checkout"},
+  "criteria": [
+    {"id": "AC-001", "level": "integration",
+     "text": "Given a cart with one item, when a guest pays by card, then an order is created and a receipt email is queued."},
+    {"id": "AC-002", "level": "unit",
+     "text": "Given an invalid postcode, when the guest submits the address, then the form shows \"Enter a valid postcode\"."},
+    {"id": "AC-003", "level": "acceptance",
+     "text": "Given a completed guest order, when the guest opens the receipt link, then the order summary is shown."}
+  ],
+  "links": [
+    {"criterion": "AC-001", "check": "tests.checkout.GuestTests::test_card_payment_creates_order",
+     "level": "integration", "dependencies": "Real database; simulated payment provider"},
+    {"criterion": "AC-002", "check": "tests.checkout.AddressTests::test_postcode | rejects", "level": "unit", "dependencies": ""}
+  ],
+  "waivers": [
+    {"criterion": "AC-003", "approver": "Project owner", "reason": "End-to-end suite not set up yet",
+     "scope": "Until the Playwright suite lands"}
+  ]
+}

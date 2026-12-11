@@ -6,7 +6,7 @@ Documentation: **<https://kshitijv97.github.io/craft-rail/>**
 
 Agents build the software. CraftRail decides, for each acceptance criterion at each commit, whether real evidence proves it, and tells the agent what's missing when it doesn't. Humans accept which checks count as evidence and which criteria may go unverified. Nothing else gets a vote: not the agent's claim, not a model's opinion.
 
-> **Status: pre-alpha (M0).** Only the command skeleton exists today: `craftrail --version`. The verification engine is being built milestone by milestone; see the [roadmap](docs/roadmap.md).
+> **Status: pre-alpha (M1 in progress).** `craftrail convert` reads and converts feature files; `craftrail status` is not built yet. The verification engine is being built milestone by milestone; see the [roadmap](docs/roadmap.md).
 
 ## How it will work
 
@@ -66,6 +66,7 @@ craftrail --version
 
 ```text
 cmd/craftrail/    The CLI entry point
+internal/         Feature files in three forms, and the verdict rules
 schema/           JSON Schema for feature files (draft) and its Go embedding
 examples/         Example feature files
 docs/adr/         Architecture decisions (start with ADR-002 and ADR-025)
