@@ -12,8 +12,10 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/KshitijV97/craft-rail/internal/feature"
+	"strings"
+
 	"github.com/KshitijV97/craft-rail/internal/featuredir"
+	"github.com/KshitijV97/craft-rail/internal/status"
 )
 
 // version is set at release time with -ldflags "-X main.version=vX.Y.Z".
@@ -32,6 +34,7 @@ Usage:
   craftrail <command> [arguments]
 
 Commands:
+  status      Compute every acceptance criterion's status at HEAD
   convert     Write a feature folder in another form (markdown, yaml, json)
   version     Print the version
   help        Show this help
@@ -57,6 +60,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 		return exitOK
+	case "status":
+		return runStatus(args[1:], stdout, stderr)
 	case "convert":
 		return runConvert(args[1:], stdout, stderr)
 	default:
@@ -144,13 +149,73 @@ func runConvert(args []string, stdout, stderr io.Writer) int {
 }
 
 // reportError prints err and returns the invalid-input exit code. Input
-// errors already carry "file:line:".
+// errors already name their file, and their line where there is one.
 func reportError(stderr io.Writer, err error) int {
-	var input *feature.Error
-	if errors.As(err, &input) {
-		fmt.Fprintf(stderr, "craftrail: %s\n", input)
-	} else {
-		fmt.Fprintf(stderr, "craftrail: %v\n", err)
-	}
+	fmt.Fprintf(stderr, "craftrail: %v\n", err)
 	return exitInvalidInput
+}
+
+const statusUsage = `Usage:
+  craftrail status [--junit REPORT]... [--format text|json] [--repo DIR]
+
+Reads every feature under DIR/specs, reads the JUnit XML reports given with
+--junit, stamps their results with HEAD (or with no commit when tracked files
+differ from HEAD, so they count as stale), and computes each acceptance
+criterion's status. Local runs are advisory: only CI's verdict for a commit
+can satisfy the merge gate.
+
+Exit codes: 0 every criterion is verified or waived; 1 at least one is not;
+2 invalid input, such as a malformed feature file or report, or no git
+repository. Diagnostics go to standard error.
+
+Flags:
+`
+
+// paths is a repeatable path flag.
+type paths []string
+
+func (p *paths) String() string     { return strings.Join(*p, ",") }
+func (p *paths) Set(v string) error { *p = append(*p, v); return nil }
+
+// runStatus implements "craftrail status" (ADR-013).
+func runStatus(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("status", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	var junit paths
+	fs.Var(&junit, "junit", "JUnit XML report to read; repeat for several")
+	format := fs.String("format", "text", "output format: text or json")
+	repo := fs.String("repo", ".", "repository root; features are read from its specs folder")
+	fs.Usage = func() {
+		fmt.Fprint(stderr, statusUsage)
+		fs.PrintDefaults()
+	}
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitInvalidInput
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintf(stderr, "craftrail: unexpected argument %q; give reports with --junit\n", fs.Arg(0))
+		return exitInvalidInput
+	}
+	if *format != "text" && *format != "json" {
+		fmt.Fprintf(stderr, "craftrail: unknown format %q; expected text or json\n", *format)
+		return exitInvalidInput
+	}
+	// Every error Run returns is invalid input or configuration: a malformed
+	// feature file or report, an unreadable file, or a git failure.
+	report, err := status.Run(status.Options{Repo: *repo, JUnit: junit})
+	if err != nil {
+		return reportError(stderr, err)
+	}
+	for _, w := range report.Warnings {
+		fmt.Fprintf(stderr, "craftrail: warning: %s\n", w)
+	}
+	if *format == "json" {
+		stdout.Write(report.JSON())
+	} else {
+		stdout.Write(report.Text())
+	}
+	return report.ExitCode()
 }

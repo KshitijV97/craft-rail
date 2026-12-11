@@ -193,3 +193,21 @@ func TestParseForm(t *testing.T) {
 		t.Error("ParseForm(toml) succeeded")
 	}
 }
+
+func TestAdopted(t *testing.T) {
+	for _, form := range Forms {
+		if !Adopted(fixture(form)) {
+			t.Errorf("%s fixture not adopted", form)
+		}
+	}
+	dir := t.TempDir()
+	if Adopted(dir) {
+		t.Error("empty folder adopted")
+	}
+	if err := os.WriteFile(filepath.Join(dir, VerificationFile), []byte("# Old format, no links heading\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if Adopted(dir) {
+		t.Error("verification.md without the links heading adopted")
+	}
+}

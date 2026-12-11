@@ -6,7 +6,7 @@ Documentation: **<https://kshitijv97.github.io/craft-rail/>**
 
 Agents build the software. CraftRail decides, for each acceptance criterion at each commit, whether real evidence proves it, and tells the agent what's missing when it doesn't. Humans accept which checks count as evidence and which criteria may go unverified. Nothing else gets a vote: not the agent's claim, not a model's opinion.
 
-> **Status: pre-alpha (M1 in progress).** `craftrail convert` reads and converts feature files; `craftrail status` is not built yet. The verification engine is being built milestone by milestone; see the [roadmap](docs/roadmap.md).
+> **Status: pre-alpha (M1 in progress).** `craftrail status` computes an advisory verdict locally; the CI gate arrives in M2. The verification engine is being built milestone by milestone; see the [roadmap](docs/roadmap.md).
 
 ## How it will work
 
@@ -60,6 +60,22 @@ Prebuilt binaries for macOS, Linux and Windows will be attached to each [GitHub 
 
 ```bash
 craftrail --version
+```
+
+## Use
+
+Write each feature's acceptance criteria, links and waivers in `specs/NNN-name/`, as Markdown (`spec.md` and `verification.md`), YAML (`feature.yaml`) or JSON (`feature.json`). Run your tests with JUnit XML output, then from the repository root:
+
+```bash
+craftrail status --junit reports/junit.xml
+```
+
+It prints each criterion's status, with a reason code when the criterion isn't satisfied. It exits `0` when every criterion is verified or waived, `1` when one isn't, and `2` on invalid input. Add `--format json` for the versioned `craftrail.status/1` output that agents and CI read. Results only count when no tracked file differs from `HEAD`. A local run is advisory: in M2, CI's verdict for a commit becomes the merge gate.
+
+To move a feature between forms:
+
+```bash
+craftrail convert --to yaml specs/001-account-recovery
 ```
 
 ## Repository map
