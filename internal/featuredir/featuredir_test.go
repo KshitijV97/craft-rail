@@ -168,6 +168,7 @@ func TestLoadRejectsMismatchedID(t *testing.T) {
 }
 
 func TestWriteNeverOverwrites(t *testing.T) {
+	t.Fatal("demonstration: this linked test fails on purpose (do not merge)")
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, SpecFile), []byte("keep me"), 0o644); err != nil {
 		t.Fatal(err)
