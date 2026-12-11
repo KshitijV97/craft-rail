@@ -2,7 +2,9 @@
 // repository, reads JUnit evidence stamped with the commit CraftRail
 // observed, computes every acceptance criterion's status with the verdict
 // rules, and renders the result as text or as the versioned JSON contract
-// (ADR-013).
+// (ADR-013). Given a base branch, it also compares links, waivers and
+// criteria with the base: only those on the base count, and every change is
+// an acceptance change for a human to review (ADR-006, ADR-014, ADR-027).
 //
 // It reads the repository and the reports and writes nothing anywhere: the
 // report is returned for the caller to print.
@@ -16,6 +18,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/KshitijV97/craft-rail/internal/acceptance"
 	"github.com/KshitijV97/craft-rail/internal/evidence"
 	"github.com/KshitijV97/craft-rail/internal/feature"
 	"github.com/KshitijV97/craft-rail/internal/featuredir"
@@ -24,18 +27,21 @@ import (
 )
 
 // Schema is the version of the JSON contract. It changes when an existing
-// field changes meaning or disappears; adding a field does not change it.
-const Schema = "craftrail.status/1"
+// field changes meaning or disappears, or when a field can take a value an
+// older reader does not know, such as a new reason code (ADR-023); adding a
+// field does not change it.
+const Schema = "craftrail.status/2"
 
 // SpecsDir is where features live, relative to the repository root.
 const SpecsDir = "specs"
 
-// Exit codes (ADR-013). Exit code 3, acceptance changes present, arrives with
-// the base-branch comparison in M2.
+// Exit codes (ADR-013, ADR-014). Invalid input (2) outranks unsatisfied (1),
+// which outranks acceptance changes (3).
 const (
-	ExitSatisfied   = 0
-	ExitUnsatisfied = 1
-	ExitInvalid     = 2
+	ExitSatisfied         = 0
+	ExitUnsatisfied       = 1
+	ExitInvalid           = 2
+	ExitAcceptanceChanges = 3
 )
 
 // Options are the inputs of one run.
@@ -44,6 +50,9 @@ type Options struct {
 	Repo string
 	// JUnit lists the JUnit XML reports to read, in order.
 	JUnit []string
+	// Base is the base branch to compare with, such as origin/main. Empty
+	// means acceptance is not checked: every link and waiver counts.
+	Base string
 }
 
 // Report is the outcome of one run.
@@ -60,14 +69,49 @@ type Report struct {
 	Warnings   []string
 	// Features is the number of features judged.
 	Features int
+
+	// Base is the base the branch was compared with; nil when acceptance
+	// was not checked.
+	Base *Base
+	// Changes lists the acceptance changes against Base, sorted.
+	Changes []acceptance.Change
+	// IfAccepted is each criterion's status if every link and waiver on the
+	// branch were accepted. It equals Criteria when nothing is proposed.
+	IfAccepted []verdict.CriterionStatus
 }
 
-// ExitCode is 0 when every criterion is verified or waived, and 1 otherwise.
-func (r Report) ExitCode() int {
-	for _, c := range r.Criteria {
+func allSatisfied(statuses []verdict.CriterionStatus) bool {
+	for _, c := range statuses {
 		if c.Status != verdict.Verified && c.Status != verdict.Waived {
-			return ExitUnsatisfied
+			return false
 		}
+	}
+	return true
+}
+
+// SatisfiedIfAccepted reports whether every criterion would be verified or
+// waived once the branch's links and waivers were accepted.
+func (r Report) SatisfiedIfAccepted() bool { return allSatisfied(r.IfAccepted) }
+
+// ExitCode is 0 when every criterion is verified or waived with nothing
+// proposed; 1 when a criterion would still not be satisfied even if every
+// link and waiver on the branch were accepted, so the agent has work left;
+// and 3 when the only thing left is a human's review of acceptance changes
+// (ADR-014).
+//
+// A criterion whose only qualifying link is proposed is pending with reason
+// link-unaccepted, yet gives 3 rather than 1 when its proposed link passes:
+// no further work by the agent can satisfy it, only acceptance can.
+func (r Report) ExitCode() int {
+	switch {
+	case !r.SatisfiedIfAccepted():
+		return ExitUnsatisfied
+	case len(r.Changes) > 0:
+		return ExitAcceptanceChanges
+	case !allSatisfied(r.Criteria):
+		// Unreachable while proposals imply changes; kept so a satisfied
+		// exit code can never hide an unsatisfied criterion.
+		return ExitUnsatisfied
 	}
 	return ExitSatisfied
 }
@@ -212,6 +256,17 @@ func Run(opts Options) (Report, error) {
 		r.Warnings = append(r.Warnings, "tracked files differ from HEAD, so the reports are not tied to a commit and count as stale; commit or stash the changes and rerun the tests")
 	}
 
+	var proposedLinks, proposedWaivers map[string]map[int]bool
+	if opts.Base != "" {
+		base, err := LoadBase(opts.Repo, opts.Base)
+		if err != nil {
+			return r, err
+		}
+		cmp := acceptance.Compare(base.Features, features)
+		r.Base, r.Changes = &base, cmp.Changes
+		proposedLinks, proposedWaivers = cmp.ProposedLinks, cmp.ProposedWaivers
+	}
+
 	var criteria []verdict.Criterion
 	var links []verdict.Link
 	var waivers []verdict.Waiver
@@ -222,15 +277,26 @@ func Run(opts Options) (Report, error) {
 				r.Warnings = append(r.Warnings, fmt.Sprintf("%s:%s lists required artifacts, which this version does not check yet", f.ID, c.ID))
 			}
 		}
-		for _, l := range f.Links {
-			links = append(links, verdict.Link{Criterion: f.ID + ":" + l.Criterion, Check: l.Check, Level: l.Level})
+		for i, l := range f.Links {
+			links = append(links, verdict.Link{Criterion: f.ID + ":" + l.Criterion, Check: l.Check, Level: l.Level, Proposed: proposedLinks[f.ID][i]})
 		}
-		for _, w := range f.Waivers {
-			waivers = append(waivers, verdict.Waiver{Criterion: f.ID + ":" + w.Criterion, Approver: w.Approver, Reason: w.Reason, Scope: w.Scope})
+		for i, w := range f.Waivers {
+			waivers = append(waivers, verdict.Waiver{Criterion: f.ID + ":" + w.Criterion, Approver: w.Approver, Reason: w.Reason, Scope: w.Scope, Proposed: proposedWaivers[f.ID][i]})
 		}
 	}
-	r.Criteria, err = verdict.Compute(criteria, links, waivers, evidence.Stamp(observations, commit), head)
-	if err != nil {
+	results := evidence.Stamp(observations, commit)
+	if r.Criteria, err = verdict.Compute(criteria, links, waivers, results, head); err != nil {
+		return r, err
+	}
+	// The same computation with every proposal accepted decides whether
+	// anything but a human's review is left (ADR-014).
+	for i := range links {
+		links[i].Proposed = false
+	}
+	for i := range waivers {
+		waivers[i].Proposed = false
+	}
+	if r.IfAccepted, err = verdict.Compute(criteria, links, waivers, results, head); err != nil {
 		return r, err
 	}
 	return r, nil

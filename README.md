@@ -70,7 +70,11 @@ Write each feature's acceptance criteria, links and waivers in `specs/NNN-name/`
 craftrail status --junit reports/junit.xml
 ```
 
-It prints each criterion's status, with a reason code when the criterion isn't satisfied. It exits `0` when every criterion is verified or waived, `1` when one isn't, and `2` on invalid input. Add `--format json` for the versioned `craftrail.status/1` output that agents and CI read. Results only count when no tracked file differs from `HEAD`. A local run is advisory: in M2, CI's verdict for a commit becomes the merge gate.
+It prints each criterion's status, with a reason code when the criterion isn't satisfied. Add `--format json` for the versioned `craftrail.status/2` output that agents and CI read. Results only count when no tracked file differs from `HEAD`. A local run is advisory: in M2, CI's verdict for a commit becomes the merge gate.
+
+On a pull-request branch, add `--base origin/main` (fetched, with enough history to reach where the branch started). Then only links and waivers already on the base count. Any link or waiver the branch adds, changes or removes, and any criterion it removes or gives a different required level or required artifacts, is listed as an acceptance change for a human to review.
+
+Exit codes, highest first: `2` invalid input; `1` a criterion isn't verified or waived, even counting the branch's own links and waivers, so there's work left; `3` the only thing left is a human's review of acceptance changes; `0` every criterion is verified or waived.
 
 To move a feature between forms:
 

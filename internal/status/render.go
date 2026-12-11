@@ -6,13 +6,19 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/KshitijV97/craft-rail/internal/acceptance"
+	"github.com/KshitijV97/craft-rail/internal/gitrepo"
 	"github.com/KshitijV97/craft-rail/internal/verdict"
 )
 
-// The JSON contract, craftrail.status/1. Fields are declared in sorted order
+// The JSON contract, craftrail.status/2. Fields are declared in sorted order
 // so the output's keys are sorted; nothing time- or machine-dependent is
 // included, so identical inputs give byte-identical output.
+//
+// Version 2 adds the reason link-unaccepted and exit code 3 (ADR-014,
+// ADR-023), and the acceptance object.
 type jsonReport struct {
+	Acceptance jsonAcceptance `json:"acceptance"`
 	// Advisory is true for every local run: only the CI verdict for a commit
 	// can satisfy the merge gate (ADR-020). It becomes false for CI runs in M2.
 	Advisory   bool            `json:"advisory"`
@@ -24,6 +30,35 @@ type jsonReport struct {
 	Schema     string          `json:"schema"`
 	Summary    jsonSummary     `json:"summary"`
 	Warnings   []string        `json:"warnings"`
+}
+
+// jsonAcceptance says whether links, waivers and criteria were compared with
+// a base branch, and what changed.
+type jsonAcceptance struct {
+	// Base is null when acceptance was not checked.
+	Base    *jsonBase    `json:"base"`
+	Changes []jsonChange `json:"changes"`
+	Checked bool         `json:"checked"`
+	// SatisfiedIfAccepted is true when every criterion would be verified
+	// or waived once the branch's links and waivers were accepted.
+	SatisfiedIfAccepted bool `json:"satisfied_if_accepted"`
+}
+
+type jsonBase struct {
+	// Commit is the merge base of Ref and HEAD, where the base was read.
+	Commit string `json:"commit"`
+	Ref    string `json:"ref"`
+}
+
+type jsonChange struct {
+	// Check is null for a criterion or a waiver.
+	Check     *string  `json:"check"`
+	Criterion string   `json:"criterion"`
+	Feature   string   `json:"feature"`
+	Fields    []string `json:"fields"`
+	Item      string   `json:"item"`
+	Key       string   `json:"key"`
+	Kind      string   `json:"kind"`
 }
 
 type jsonCriterion struct {
@@ -75,10 +110,15 @@ func orEmpty(s []string) []string {
 	return s
 }
 
-// JSON renders the report as the craftrail.status/1 contract, with a final
+// JSON renders the report as the craftrail.status/2 contract, with a final
 // newline.
 func (r Report) JSON() []byte {
 	out := jsonReport{
+		Acceptance: jsonAcceptance{
+			Changes:             []jsonChange{},
+			Checked:             r.Base != nil,
+			SatisfiedIfAccepted: r.SatisfiedIfAccepted(),
+		},
 		Advisory:   true,
 		Commit:     r.Commit,
 		Criteria:   []jsonCriterion{},
@@ -88,6 +128,17 @@ func (r Report) JSON() []byte {
 		Schema:     Schema,
 		Summary:    r.summary(),
 		Warnings:   orEmpty(r.Warnings),
+	}
+	if r.Base != nil {
+		out.Acceptance.Base = &jsonBase{Commit: r.Base.Commit, Ref: r.Base.Ref}
+	}
+	for _, c := range r.Changes {
+		jc := jsonChange{Criterion: c.Criterion, Feature: c.Feature, Fields: orEmpty(c.Fields), Item: string(c.Item), Key: c.Key(), Kind: string(c.Kind)}
+		if c.Check != "" {
+			check := c.Check
+			jc.Check = &check
+		}
+		out.Acceptance.Changes = append(out.Acceptance.Changes, jc)
 	}
 	for _, c := range r.Criteria {
 		f, id := splitKey(c.Key)
@@ -128,6 +179,11 @@ func (r Report) Text() []byte {
 	if r.Dirty {
 		b.WriteString("Tracked files differ from HEAD: results from this run count as stale.\n")
 	}
+	if r.Base != nil {
+		fmt.Fprintf(&b, "Acceptance checked against %s (merge base %s): only links and waivers on the base count.\n", r.Base.Ref, gitrepo.Short(r.Base.Commit))
+	} else {
+		b.WriteString("Acceptance not checked: every link and waiver counts. Give --base to compare with the base branch.\n")
+	}
 	b.WriteString("\n")
 	if len(r.Criteria) == 0 {
 		fmt.Fprintf(&b, "No acceptance criteria found under %s/.\n", SpecsDir)
@@ -156,12 +212,40 @@ func (r Report) Text() []byte {
 	if len(r.NotAdopted) > 0 {
 		fmt.Fprintf(&b, "Not adopted, so not judged: %s.\n", strings.Join(r.NotAdopted, ", "))
 	}
-	if r.ExitCode() == ExitSatisfied {
+	if r.Base != nil {
+		writeChanges(&b, r.Changes)
+	}
+	switch r.ExitCode() {
+	case ExitSatisfied:
 		b.WriteString("Exit 0: every criterion is verified or waived.\n")
-	} else {
-		b.WriteString("Exit 1: at least one criterion is not verified or waived.\n")
+	case ExitAcceptanceChanges:
+		b.WriteString("Exit 3: every criterion would be verified or waived once the acceptance changes above are accepted; a human must review them before merge.\n")
+	default:
+		b.WriteString("Exit 1: at least one criterion is not verified or waived, even counting the links and waivers on this branch.\n")
 	}
 	return []byte(b.String())
+}
+
+// writeChanges lists the acceptance changes, one per line, in their sorted
+// order.
+func writeChanges(b *strings.Builder, changes []acceptance.Change) {
+	if len(changes) == 0 {
+		b.WriteString("No acceptance changes against the base.\n")
+		return
+	}
+	fmt.Fprintf(b, "\nAcceptance changes for human review (%d):\n", len(changes))
+	width := 0
+	for _, c := range changes {
+		width = max(width, len(c.Key()))
+	}
+	for _, c := range changes {
+		detail := c.Check
+		if len(c.Fields) > 0 {
+			detail = strings.TrimSpace(detail + " (" + strings.Join(c.Fields, ", ") + ")")
+		}
+		line := fmt.Sprintf("  %-7s  %-9s  %-*s  %s", c.Kind, c.Item, width, c.Key(), detail)
+		b.WriteString(strings.TrimRight(line, " ") + "\n")
+	}
 }
 
 func plural(n int, one, many string) string {
