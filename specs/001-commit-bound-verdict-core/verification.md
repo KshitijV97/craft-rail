@@ -25,6 +25,7 @@ Statuses are never written here: `craftrail status` computes them (ADR-003).
 | `AC-007` | `internal/evidence::TestResultsFromADirtyTreeAreNeverFresh` | `integration` | Real git and file system in a temporary repository; nothing simulated |
 | `AC-007` | `internal/status::TestDirtyTreeResultsAreStale` | `integration` | Real git and file system in a temporary repository; nothing simulated |
 | `AC-008` | `internal/status::TestTwoRunsAreByteIdentical` | `integration` | Real git and file system in a temporary repository; nothing simulated |
+| `AC-008` | `internal/status::TestTwoRunsWithBaseAreByteIdentical` | `integration` | Real git and file system in a temporary repository; nothing simulated |
 | `AC-009` | `internal/status::TestTreeUnchangedAfterARun` | `integration` | Real git and file system in a temporary repository; nothing simulated |
 | `AC-009` | `internal/evidence::TestHelpersLeaveTheRepositoryUnchanged` | `integration` | Real git and file system in a temporary repository; nothing simulated |
 | `AC-010` | `internal/status::TestFormsGiveIdenticalVerdicts` | `integration` | Real git and file system in three temporary repositories; nothing simulated |
