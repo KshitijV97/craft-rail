@@ -73,7 +73,7 @@ jobs:
         # craftrail; the test job above is what fails on them.
         run: go test -count=1 -json ./... | go run ./tools/gojunit -o "$RUNNER_TEMP/junit.xml"
       - name: CraftRail gate
-        uses: KshitijV97/craft-rail@v0.3.0-rc.1
+        uses: KshitijV97/craft-rail@v0.3.0
         with:
           junit: ${{ runner.temp }}/junit.xml
           fail-on-acceptance-changes: true
