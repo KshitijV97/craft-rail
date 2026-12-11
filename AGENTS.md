@@ -32,6 +32,8 @@ CraftRail is a deterministic verification gate for AI coding agents: a single Go
 - `internal/`: packages that are not a public API (added from M1).
 - `schema/`: JSON Schema for feature files, embedded for the binary.
 - `examples/`: example feature files used by tests and docs.
+- `specs/`: this repository's own feature files. CI checks them with `craftrail status`; when a change adds or alters behaviour covered by a criterion, keep its links accurate. Never edit a link or waiver to make a verdict pass.
+- `tools/`: CI and documentation helpers (`tools/gojunit` turns `go test -json` into JUnit), not part of the binary.
 - `docs/adr/`: decisions. `docs/roadmap.md`: milestones.
 
 ## Issues

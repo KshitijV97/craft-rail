@@ -13,6 +13,7 @@ import (
 
 	"github.com/KshitijV97/craft-rail/internal/evidence"
 	"github.com/KshitijV97/craft-rail/internal/feature"
+	"github.com/KshitijV97/craft-rail/internal/featuredir"
 	"github.com/KshitijV97/craft-rail/internal/verdict"
 )
 
@@ -405,5 +406,36 @@ func TestRequiredArtifactsWarn(t *testing.T) {
 	}
 	if got := statuses(r)["001-account-recovery:AC-002"]; got != string(verdict.Pending)+"/"+string(verdict.NoEvidence) {
 		t.Errorf("AC-002 = %s", got)
+	}
+}
+
+// This repository reports on itself (M1 exit criterion): craftrail status
+// runs on the repository's own specs without an input error and gives a
+// status for every criterion of its M1 feature, at the real HEAD.
+func TestRepositoryReportsOnItself(t *testing.T) {
+	requireGit(t)
+	root := filepath.Join("..", "..")
+	own, _, err := featuredir.Load(filepath.Join(root, SpecsDir, "001-commit-bound-verdict-core"))
+	if err != nil {
+		t.Fatalf("the repository's own M1 feature does not load: %v", err)
+	}
+	r, err := Run(Options{Repo: root})
+	if err != nil {
+		t.Fatalf("craftrail status on this repository failed with invalid input: %v", err)
+	}
+	got := map[string]bool{}
+	for _, c := range r.Criteria {
+		got[c.Key] = true
+	}
+	for _, c := range own.Criteria {
+		if key := own.ID + ":" + c.ID; !got[key] {
+			t.Errorf("no status for %s", key)
+		}
+	}
+	if head := gitT(t, root, "rev-parse", "HEAD"); r.Commit != head {
+		t.Errorf("commit = %s, want HEAD %s", r.Commit, head)
+	}
+	if code := r.ExitCode(); code != ExitSatisfied && code != ExitUnsatisfied {
+		t.Errorf("exit code = %d", code)
 	}
 }

@@ -44,3 +44,49 @@ jobs:
         run: |
           tar -xzf dist/craftrail_0.0.0-ci_linux_amd64.tar.gz -C dist
           dist/craftrail_0.0.0-ci_linux_amd64/craftrail --version | grep -x 'craftrail v0.0.0-ci'
+
+  # CraftRail checks this repository's own acceptance criteria (M1 slice 5).
+  # Advisory until M2: an unsatisfied verdict (exit 1) is a warning, and only
+  # invalid input (exit 2) fails the job. The verdict is in the job summary.
+  dogfood:
+    name: craftrail status (advisory)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Run the tests with JUnit output
+        # No pipefail: failing tests are recorded in the report and judged by
+        # craftrail status; the test job above is what fails on them.
+        run: go test -count=1 -json ./... | go run ./tools/gojunit -o "$RUNNER_TEMP/junit.xml"
+      - name: craftrail status
+        run: |
+          go build -o "$RUNNER_TEMP/craftrail" ./cmd/craftrail
+          set +e
+          "$RUNNER_TEMP/craftrail" status --junit "$RUNNER_TEMP/junit.xml" --format json > "$RUNNER_TEMP/status.json"
+          code=$?
+          "$RUNNER_TEMP/craftrail" status --junit "$RUNNER_TEMP/junit.xml" > "$RUNNER_TEMP/status.txt"
+          set -e
+          cat "$RUNNER_TEMP/status.txt"
+          {
+            echo "### craftrail status (advisory)"
+            echo '```text'
+            cat "$RUNNER_TEMP/status.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          case "$code" in
+            0) ;;
+            1) echo "::warning title=craftrail status::At least one acceptance criterion is not verified or waived. Advisory until M2." ;;
+            *) exit "$code" ;;
+          esac
+      - name: Keep the report and verdict
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: craftrail-status
+          path: |
+            ${{ runner.temp }}/junit.xml
+            ${{ runner.temp }}/status.json
+            ${{ runner.temp }}/status.txt
+          if-no-files-found: ignore
