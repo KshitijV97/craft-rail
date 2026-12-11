@@ -25,6 +25,27 @@ flowchart LR
 
 CraftRail works alongside agent workflow tools such as Spec Kit, OpenSpec, Compound Engineering and Matt Pocock's skills. They plan and build; CraftRail adds a deterministic check.
 
+## Who it helps
+
+These are design goals; the milestone that delivers each is in brackets.
+
+### Solo builders
+
+- **Catches false "done".** A criterion counts as proven only with passing evidence at the current commit. Evidence from an older commit goes stale (ADR-004). [M1]
+- **Sends the agent back with specifics.** Each unproven criterion carries a reason code, so the agent can fix the work without you stepping in. An optional Claude Code Stop hook keeps the agent working until the criteria pass, and hands off to you after three blocks (ADR-024). [M3]
+- **Flags vague criteria before coding starts.** Deterministic quality rules catch fuzzy requirements up front (ADR-018). [M4]
+- **Quick to set up.** An agent sets CraftRail up from a published setup file (ADR-026). The v1 target is under 10 minutes from install to first verdict. [M3, M8]
+- **Works with your existing tools.** CraftRail reads criteria from Spec Kit, OpenSpec and GitHub Issues where they already are, with no rewrite needed (ADR-019). [M7]
+
+### Teams
+
+- **CI decides.** Only the CI verdict for a commit can satisfy the merge gate, through a required GitHub check. Local runs are advisory (ADR-020). [M2]
+- **Humans approve what counts.** Links between criteria and tests, and waivers, take effect only once accepted on the protected branch. This fits branch protection and CODEOWNERS (ADR-006, ADR-014). [M2]
+- **A stable contract to build on.** Verdicts are byte-identical across runs, with a versioned JSON output and exit codes (ADR-013). [M1]
+- **Optional independent reviewer.** A different model can check that a linked test really covers its criterion, citing file and line. A human can override the result (ADR-021). [M5]
+- **End-to-end proof.** A criterion can require a passing Playwright or API run plus its artifacts at that commit (ADR-022). [M6]
+- **Any agent, any developer.** The gate judges the evidence, not who or what wrote the code.
+
 ## Install
 
 From source (Go 1.26 or later):
