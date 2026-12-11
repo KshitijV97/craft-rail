@@ -19,6 +19,7 @@ import (
 	"github.com/KshitijV97/craft-rail/internal/evidence"
 	"github.com/KshitijV97/craft-rail/internal/feature"
 	"github.com/KshitijV97/craft-rail/internal/featuredir"
+	"github.com/KshitijV97/craft-rail/internal/gitrepo"
 	"github.com/KshitijV97/craft-rail/internal/verdict"
 )
 
@@ -96,6 +97,12 @@ func Discover(repo string) (features []feature.Feature, notAdopted, warnings []s
 			names = append(names, e.Name())
 		}
 	}
+	return discover(names, func(name string) featuredir.Folder { return featuredir.OnDisk(filepath.Join(dir, name)) })
+}
+
+// discover loads the feature folders named in names, in sorted order, each
+// opened with open.
+func discover(names []string, open func(name string) featuredir.Folder) (features []feature.Feature, notAdopted, warnings []string, err error) {
 	sort.Strings(names)
 	for _, name := range names {
 		rel := SpecsDir + "/" + name
@@ -105,18 +112,78 @@ func Discover(repo string) (features []feature.Feature, notAdopted, warnings []s
 			}
 			continue
 		}
-		folder := filepath.Join(dir, name)
-		if !featuredir.Adopted(folder) {
+		folder := open(name)
+		if !folder.Adopted() {
 			notAdopted = append(notAdopted, name)
 			continue
 		}
-		f, _, lerr := featuredir.Load(folder)
+		f, _, lerr := folder.Load()
 		if lerr != nil {
 			return nil, nil, nil, lerr
 		}
 		features = append(features, f)
 	}
 	return features, notAdopted, warnings, nil
+}
+
+// Base is the features on the base branch, as they are at the merge base of
+// the base ref and HEAD: the point the branch was cut from, or last merged
+// with. Comparing with it shows only what the branch itself changes.
+type Base struct {
+	// Ref is the base as given, such as origin/main.
+	Ref string
+	// Commit is the merge base the features were read at.
+	Commit   string
+	Features []feature.Feature
+}
+
+// featureFiles are the files a feature folder's form can use.
+var featureFiles = map[string]bool{
+	featuredir.SpecFile: true, featuredir.VerificationFile: true,
+	featuredir.YAMLFile: true, featuredir.JSONFile: true, "feature.yml": true,
+}
+
+// LoadBase reads every feature under specs/ at the merge base of ref and
+// HEAD, from git's object store: nothing is checked out and nothing is
+// written. Messages name base files as SHA:specs/folder/file, with the merge
+// base abbreviated. Folders that have not adopted a feature file are skipped.
+func LoadBase(repo, ref string) (Base, error) {
+	b := Base{Ref: ref}
+	base, err := gitrepo.Commit(repo, ref)
+	if err != nil {
+		return b, err
+	}
+	head, err := gitrepo.Commit(repo, "HEAD")
+	if err != nil {
+		return b, err
+	}
+	if b.Commit, err = gitrepo.MergeBase(repo, base, head); err != nil {
+		return b, err
+	}
+	files, err := gitrepo.Files(repo, b.Commit, SpecsDir, func(name string) bool { return featureFiles[name] }, feature.MaxInputBytes)
+	if err != nil {
+		return b, err
+	}
+	byFolder := map[string]map[string][]byte{}
+	for path, data := range files {
+		parts := strings.Split(path, "/")
+		if len(parts) != 3 { // only files directly in specs/<folder>/
+			continue
+		}
+		if byFolder[parts[1]] == nil {
+			byFolder[parts[1]] = map[string][]byte{}
+		}
+		byFolder[parts[1]][parts[2]] = data
+	}
+	names := make([]string, 0, len(byFolder))
+	for name := range byFolder {
+		names = append(names, name)
+	}
+	label := gitrepo.Short(b.Commit) + ":" + SpecsDir + "/"
+	b.Features, _, _, err = discover(names, func(name string) featuredir.Folder {
+		return featuredir.InMemory(name, label+name, byFolder[name])
+	})
+	return b, err
 }
 
 // Run computes the status of every criterion of the repository at HEAD.

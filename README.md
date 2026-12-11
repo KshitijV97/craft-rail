@@ -82,7 +82,7 @@ craftrail convert --to yaml specs/001-account-recovery
 
 ```text
 cmd/craftrail/    The CLI entry point
-internal/         Feature files in three forms, JUnit evidence and git, and the verdict rules
+internal/         Feature files in three forms, JUnit evidence, read-only git, acceptance against the base, and the verdict rules
 schema/           JSON Schema for feature files (draft) and its Go embedding
 examples/         Example feature files
 specs/            This repository's own feature files, checked by craftrail status in CI
