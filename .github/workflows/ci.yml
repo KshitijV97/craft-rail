@@ -82,7 +82,7 @@ jobs:
           esac
       - name: Keep the report and verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: craftrail-status
           path: |
