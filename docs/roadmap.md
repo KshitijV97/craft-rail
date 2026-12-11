@@ -4,8 +4,8 @@ Agreed on 11 December 2026. The five differentiators land in this order: commit-
 
 | Milestone | Scope | Exit when | Status |
 |---|---|---|---|
-| **M0** Fresh repo and decisions | Rename and archive the old repository; create this one. Go module, CI on macOS, Linux and Windows, release pipeline. New ADR set: ADR-002 to ADR-015 carried over, ADR-016 to ADR-025 recorded. Draft JSON Schema for feature files. | `craftrail --version` ships as a downloadable binary from a tagged release; CI green | in progress |
-| **M1** Commit-bound verdict core | Feature files in Markdown, YAML and JSON, and `craftrail convert`. JUnit reader, git commit binding, staleness fingerprints. Statuses and reason codes (ADR-004, ADR-013, ADR-023). JSON contract and exit codes. Reference cases ported from the archived Python tests. | Two runs give byte-identical output; the three forms give identical verdicts; the repository reports on itself | planned |
+| **M0** Fresh repo and decisions | Rename and archive the old repository; create this one. Go module, CI on macOS, Linux and Windows, release pipeline. New ADR set: ADR-002 to ADR-015 carried over, ADR-016 to ADR-025 recorded. Draft JSON Schema for feature files. | `craftrail --version` ships as a downloadable binary from a tagged release; CI green | done (v0.1.0) |
+| **M1** Commit-bound verdict core | Feature files in Markdown, YAML and JSON, and `craftrail convert`. JUnit reader, git commit binding, staleness fingerprints. Statuses and reason codes (ADR-004, ADR-013, ADR-023). JSON contract and exit codes. Reference cases ported from the archived Python tests. | Two runs give byte-identical output; the three forms give identical verdicts; the repository reports on itself | in progress ([plan](plans/m1.md)) |
 | **M2** Accepted links, waivers and the CI gate | Proposed versus accepted links and waivers against the protected base (ADR-006, ADR-014). GitHub Action as a required check; the CI verdict and artifact are authoritative, local runs advisory (ADR-020). | The gate blocks a pull request here that adds an unaccepted link or a failing criterion | planned |
 | **M3** Agent loop | `AGENTS.md` snippet for any agent. Claude Code plugin with a skill and an optional Stop hook that fails closed and hands off after 3 blocks (ADR-024). | An agent in a demo repository is sent back with reason codes and fixes the work without help | planned |
 | **M4** Requirement quality rules | Deterministic rules mapped to 29148 characteristics; errors versus warnings; the `unverifiable` status and human waivers; `craftrail lint` (ADR-018). | Seeded vague criteria are all caught; no false errors on this repository's own criteria | planned |
@@ -17,5 +17,5 @@ Agreed on 11 December 2026. The five differentiators land in this order: commit-
 ## Open questions
 
 - File names and layout for the YAML and JSON forms (ADR-017). The draft schema proposes one file per feature.
-- Which maintained YAML library to pin. `gopkg.in/yaml.v3` is no longer maintained, so it is excluded.
+- Which maintained YAML library to pin. `gopkg.in/yaml.v3` is archived, so it is excluded; the M1 plan proposes `go.yaml.in/yaml/v3`.
 - Homebrew tap location and the GitHub Action's repository, decided in M2.
