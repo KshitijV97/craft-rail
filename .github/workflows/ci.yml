@@ -54,10 +54,12 @@ jobs:
           echo tampered >> "$RUNNER_TEMP/rel/v0.0.0-ci/craftrail_0.0.0-ci_linux_amd64.tar.gz"
           if scripts/action/install.sh; then echo "a tampered archive was installed"; exit 1; fi
 
-  # CraftRail checks this repository's own acceptance criteria through its own
-  # GitHub Action (action.yml), built from this checkout. The checkout is
-  # shallow on purpose: the action must fetch the history to reach the merge
-  # base itself. Not yet a required check; M2 slice 5 makes it one.
+  # The merge gate: CraftRail checks this repository's own acceptance
+  # criteria with a released action, so a pull request cannot change the gate
+  # that judges it. main's branch protection requires this check (M2 slice 5).
+  # It fails on acceptance changes too: this repository has one maintainer,
+  # who cannot approve their own pull requests, so accepting a link or waiver
+  # means the maintainer overriding this check as an admin (ADR-006, ADR-014).
   gate:
     name: craftrail gate
     runs-on: ubuntu-latest
@@ -71,11 +73,32 @@ jobs:
         # craftrail; the test job above is what fails on them.
         run: go test -count=1 -json ./... | go run ./tools/gojunit -o "$RUNNER_TEMP/junit.xml"
       - name: CraftRail gate
+        uses: KshitijV97/craft-rail@v0.3.0-rc.1
+        with:
+          junit: ${{ runner.temp }}/junit.xml
+          fail-on-acceptance-changes: true
+
+  # Tests this checkout's action and craftrail on their own changes, built
+  # from source. Not the merge gate: the pull request controls this code. The
+  # checkout is shallow on purpose: the action must fetch the history to
+  # reach the merge base itself.
+  action-from-source:
+    name: action from source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Run the tests with JUnit output
+        run: go test -count=1 -json ./... | go run ./tools/gojunit -o "$RUNNER_TEMP/junit.xml"
+      - name: CraftRail gate from this checkout
         id: craftrail
         uses: ./
         with:
           junit: ${{ runner.temp }}/junit.xml
           go-source: .
+          artifact-name: craftrail-verdict-from-source
       - name: Check the verdict artifact's contents
         env:
           VERDICT: ${{ steps.craftrail.outputs.verdict }}
