@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "routes": [
+    { "src": "^/adr/(.*)$", "status": 308, "headers": { "Location": "https://kshitijv97.github.io/craft-rail/adr/$1" } },
+    { "src": "^/(.*)$", "status": 308, "headers": { "Location": "https://kshitijv97.github.io/craft-rail/" } }
+  ]
+}
