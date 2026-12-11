@@ -1,0 +1,14 @@
+# Build output
+/dist/
+/craftrail
+/craftrail.exe
+/craftrail-ci
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local agent state
+.claude/settings.local.json
+.claude/worktrees/
