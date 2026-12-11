@@ -13,6 +13,7 @@ nav = [
   { "Roadmap" = [
     "roadmap.md",
     { "M1 plan" = "plans/m1.md" },
+    { "M2 plan" = "plans/m2.md" },
   ] },
   { "Decisions" = [
     "adr/README.md",
