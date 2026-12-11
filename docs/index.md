@@ -5,7 +5,7 @@
 Agents build the software. CraftRail decides, for each acceptance criterion at each commit, whether real evidence proves it, and tells the agent what's missing when it doesn't. Humans accept which checks count as evidence and which criteria may go unverified. Nothing else gets a vote: not the agent's claim, not a model's opinion.
 
 !!! note "Status: pre-alpha"
-    Only the command skeleton exists today: `craftrail --version`. The verification engine is being built milestone by milestone; see the [roadmap](roadmap.md).
+    M1 is in progress. `craftrail convert` reads and converts feature files; `craftrail status` is not built yet. The verification engine is being built milestone by milestone; see the [roadmap](roadmap.md).
 
 ## How it will work
 

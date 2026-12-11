@@ -1,6 +1,8 @@
 // Package schema embeds the JSON Schema for CraftRail feature files.
 //
-// The schema is a draft until M1 implements the parsers; see ADR-017.
+// The parsers in internal/feature follow it, and a test there keeps their
+// fields, patterns and levels in step with it (ADR-017). It stays a draft
+// until the M1 contract is released.
 package schema
 
 import _ "embed"

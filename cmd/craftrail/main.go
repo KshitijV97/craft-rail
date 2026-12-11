@@ -1,15 +1,19 @@
 // Command craftrail is a deterministic verification gate for AI coding agents.
 //
 // For each acceptance criterion at each commit it decides, from real evidence,
-// whether the criterion is proven, and reports what is missing. M0 ships only
-// the command skeleton and version reporting.
+// whether the criterion is proven, and reports what is missing.
 package main
 
 import (
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
 	"runtime/debug"
+
+	"github.com/KshitijV97/craft-rail/internal/feature"
+	"github.com/KshitijV97/craft-rail/internal/featuredir"
 )
 
 // version is set at release time with -ldflags "-X main.version=vX.Y.Z".
@@ -25,9 +29,10 @@ const (
 const usage = `craftrail: deterministic verification gate for AI coding agents
 
 Usage:
-  craftrail <command>
+  craftrail <command> [arguments]
 
 Commands:
+  convert     Write a feature folder in another form (markdown, yaml, json)
   version     Print the version
   help        Show this help
 
@@ -52,6 +57,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 		return exitOK
+	case "convert":
+		return runConvert(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "craftrail: unknown command %q\n\n%s", args[0], usage)
 		return exitInvalidInput
@@ -70,4 +77,80 @@ func resolveVersion() string {
 		}
 	}
 	return "dev"
+}
+
+const convertUsage = `Usage:
+  craftrail convert --to FORM [--out DIR] FEATURE_DIR
+
+Reads the feature in FEATURE_DIR, whatever its form, and writes it in FORM:
+markdown (spec.md and verification.md), yaml (feature.yaml) or json
+(feature.json). YAML and JSON go to standard output unless --out is given;
+Markdown needs --out. --out never overwrites: it refuses a folder that already
+holds feature files. Only the criteria, links and waivers are carried over;
+other prose in spec.md is not.
+
+Flags:
+`
+
+// runConvert implements "craftrail convert". Input errors exit 2 (ADR-013).
+func runConvert(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("convert", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	to := fs.String("to", "", "form to write: markdown, yaml or json")
+	out := fs.String("out", "", "folder to write into instead of standard output")
+	fs.Usage = func() {
+		fmt.Fprint(stderr, convertUsage)
+		fs.PrintDefaults()
+	}
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitInvalidInput
+	}
+	if fs.NArg() != 1 || *to == "" {
+		fs.Usage()
+		return exitInvalidInput
+	}
+	form, err := featuredir.ParseForm(*to)
+	if err != nil {
+		fmt.Fprintf(stderr, "craftrail: %v\n", err)
+		return exitInvalidInput
+	}
+	if form == featuredir.Markdown && *out == "" {
+		fmt.Fprintln(stderr, "craftrail: the Markdown form is two files; give a folder with --out")
+		return exitInvalidInput
+	}
+	f, _, err := featuredir.Load(fs.Arg(0))
+	if err != nil {
+		return reportError(stderr, err)
+	}
+	if *out == "" {
+		files, err := featuredir.Render(f, form)
+		if err != nil {
+			return reportError(stderr, err)
+		}
+		stdout.Write(files[featuredir.Files(form)[0]])
+		return exitOK
+	}
+	written, err := featuredir.Write(*out, f, form)
+	if err != nil {
+		return reportError(stderr, err)
+	}
+	for _, path := range written {
+		fmt.Fprintf(stdout, "wrote %s\n", path)
+	}
+	return exitOK
+}
+
+// reportError prints err and returns the invalid-input exit code. Input
+// errors already carry "file:line:".
+func reportError(stderr io.Writer, err error) int {
+	var input *feature.Error
+	if errors.As(err, &input) {
+		fmt.Fprintf(stderr, "craftrail: %s\n", input)
+	} else {
+		fmt.Fprintf(stderr, "craftrail: %v\n", err)
+	}
+	return exitInvalidInput
 }
