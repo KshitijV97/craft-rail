@@ -206,7 +206,7 @@ func TestStatus(t *testing.T) {
 		if err := json.Unmarshal(stdout.Bytes(), &doc); err != nil {
 			t.Fatalf("stdout is not JSON: %v\n%s", err, stdout.String())
 		}
-		if doc.Schema != "craftrail.status/1" || doc.ExitCode != 1 {
+		if doc.Schema != "craftrail.status/2" || doc.ExitCode != 1 {
 			t.Errorf("doc = %+v", doc)
 		}
 	})
@@ -259,5 +259,64 @@ func TestStatus(t *testing.T) {
 				t.Errorf("stdout = %q, want nothing on invalid input", stdout.String())
 			}
 		})
+	}
+}
+
+// gitC runs git in repo for test setup, with a fixed identity and no user
+// configuration.
+func gitC(t *testing.T, repo string, args ...string) {
+	t.Helper()
+	full := append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}, args...)
+	cmd := exec.Command("git", full...)
+	cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_SYSTEM="+os.DevNull)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+}
+
+// TestStatusBase runs status --base end to end: 0 with nothing changed, 3
+// when a branch rewrites a waiver, and 2 for a base that is not there.
+func TestStatusBase(t *testing.T) {
+	repo, report := statusRepo(t)
+	full := `<testsuite>
+<testcase classname="tests.checkout.GuestTests" name="test_card_payment_creates_order"/>
+<testcase classname="tests.checkout.AddressTests" name="test_postcode | rejects"/>
+</testsuite>`
+	if err := os.WriteFile(report, []byte(full), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitC(t, repo, "branch", "-M", "main")
+	gitC(t, repo, "switch", "-q", "-c", "feature")
+
+	status := func(base string) (int, string, string) {
+		var stdout, stderr bytes.Buffer
+		code := run([]string{"status", "--repo", repo, "--junit", report, "--base", base}, &stdout, &stderr)
+		return code, stdout.String(), stderr.String()
+	}
+
+	if code, out, errOut := status("main"); code != 0 || !strings.Contains(out, "No acceptance changes") {
+		t.Fatalf("unchanged branch: exit %d\n%s%s", code, out, errOut)
+	}
+
+	path := filepath.Join(repo, "specs", "002-guest-checkout", "feature.yaml")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	edited := strings.Replace(string(data), "Project owner", "Coding agent", 1)
+	if edited == string(data) {
+		t.Fatal("fixture has no approver to rewrite")
+	}
+	if err := os.WriteFile(path, []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitC(t, repo, "commit", "-q", "-am", "rewrite the waiver")
+	code, out, errOut := status("main")
+	if code != 3 || !strings.Contains(out, "changed  waiver     002-guest-checkout:AC-003  (approver)") {
+		t.Fatalf("rewritten waiver: exit %d\n%s%s", code, out, errOut)
+	}
+
+	if code, _, errOut := status("origin/main"); code != 2 || !strings.Contains(errOut, "fetch it first") {
+		t.Fatalf("missing base: exit %d, stderr %s", code, errOut)
 	}
 }

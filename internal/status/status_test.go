@@ -327,7 +327,7 @@ func TestJSONContract(t *testing.T) {
 	if err := json.Unmarshal(out, &doc); err != nil {
 		t.Fatal(err)
 	}
-	wantKeys := []string{"advisory", "commit", "criteria", "dirty", "exit_code", "not_adopted", "schema", "summary", "warnings"}
+	wantKeys := []string{"acceptance", "advisory", "commit", "criteria", "dirty", "exit_code", "not_adopted", "schema", "summary", "warnings"}
 	if got := keysInOrder(t, out); !reflect.DeepEqual(got, wantKeys) {
 		t.Errorf("top-level keys = %v, want %v", got, wantKeys)
 	}
@@ -343,8 +343,18 @@ func TestJSONContract(t *testing.T) {
 	if err := json.Unmarshal(out, &parsed); err != nil {
 		t.Fatal(err)
 	}
-	if !parsed.Advisory || parsed.Schema != Schema || parsed.ExitCode != 1 || parsed.NotAdopted == nil || parsed.Warnings == nil {
+	if !parsed.Advisory || parsed.Schema != "craftrail.status/2" || parsed.ExitCode != 1 || parsed.NotAdopted == nil || parsed.Warnings == nil {
 		t.Errorf("header = %+v", parsed)
+	}
+	// Without --base, acceptance is reported as not checked, with no base
+	// and an empty, never null, list of changes.
+	if got, want := string(doc["acceptance"]), `{
+    "base": null,
+    "changes": [],
+    "checked": false,
+    "satisfied_if_accepted": false
+  }`; got != want {
+		t.Errorf("acceptance = %s, want %s", got, want)
 	}
 	if want := map[string]int{"failing": 1, "pending": 0, "unlinked": 0, "verified": 1, "waived": 1}; !reflect.DeepEqual(parsed.Summary, want) {
 		t.Errorf("summary = %v, want %v", parsed.Summary, want)

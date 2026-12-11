@@ -156,7 +156,7 @@ func reportError(stderr io.Writer, err error) int {
 }
 
 const statusUsage = `Usage:
-  craftrail status [--junit REPORT]... [--format text|json] [--repo DIR]
+  craftrail status [--junit REPORT]... [--base REF] [--format text|json] [--repo DIR]
 
 Reads every feature under DIR/specs, reads the JUnit XML reports given with
 --junit, stamps their results with HEAD (or with no commit when tracked files
@@ -164,9 +164,19 @@ differ from HEAD, so they count as stale), and computes each acceptance
 criterion's status. Local runs are advisory: only CI's verdict for a commit
 can satisfy the merge gate.
 
-Exit codes: 0 every criterion is verified or waived; 1 at least one is not;
-2 invalid input, such as a malformed feature file or report, or no git
-repository. Diagnostics go to standard error.
+With --base, links, waivers and criteria are compared with the base branch
+REF as it was at its merge base with HEAD, read from git. Only links and
+waivers on the base count; every link or waiver added, changed or removed,
+and every criterion removed or given a different required level or required
+artifacts, is an acceptance change for a human to review. REF must be
+fetched, with enough history to reach the merge base.
+
+Exit codes, highest first: 2 invalid input, such as a malformed feature file
+or report, a missing base ref, or no git repository; 1 at least one
+criterion is not verified or waived, even counting the branch's links and
+waivers; 3 acceptance changes need a human's review and nothing else is
+left; 0 every criterion is verified or waived. Diagnostics go to standard
+error.
 
 Flags:
 `
@@ -185,6 +195,7 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 	fs.Var(&junit, "junit", "JUnit XML report to read; repeat for several")
 	format := fs.String("format", "text", "output format: text or json")
 	repo := fs.String("repo", ".", "repository root; features are read from its specs folder")
+	base := fs.String("base", "", "base branch to check acceptance against, such as origin/main")
 	fs.Usage = func() {
 		fmt.Fprint(stderr, statusUsage)
 		fs.PrintDefaults()
@@ -204,8 +215,9 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 		return exitInvalidInput
 	}
 	// Every error Run returns is invalid input or configuration: a malformed
-	// feature file or report, an unreadable file, or a git failure.
-	report, err := status.Run(status.Options{Repo: *repo, JUnit: junit})
+	// feature file or report, an unreadable file, a missing base, or a git
+	// failure.
+	report, err := status.Run(status.Options{Repo: *repo, JUnit: junit, Base: *base})
 	if err != nil {
 		return reportError(stderr, err)
 	}
