@@ -49,7 +49,7 @@ The recorded result of a check run, tied to the commit and environment it ran ag
 _Avoid_: Proof, test output (one input to evidence, not evidence itself)
 
 **Fresh evidence**:
-Evidence produced at the commit being judged. Evidence from any other commit is **stale** and does not count.
+Evidence produced at the commit being judged. Evidence from any other commit is **stale** and does not count. Runs made while a tracked file differed from that commit, staged or not, are tied to no commit, so they are never fresh.
 _Avoid_: Recent, up to date
 
 **Verification status**:
