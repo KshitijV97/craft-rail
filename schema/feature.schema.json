@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KshitijV97/craft-rail/schema/feature.schema.json",
+  "title": "CraftRail feature",
+  "description": "DRAFT (M0). One feature's acceptance criteria, verification links and waivers, in the model shared by the Markdown, YAML and JSON forms (ADR-017). Acceptance of links and waivers is not stored here: it is computed from the protected base branch or an independent reviewer's recorded verdict (ADR-006, ADR-021). Verification status is never stored (ADR-003).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "feature", "criteria"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this file format.",
+      "const": "craftrail.feature/1"
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": {
+          "description": "Feature folder name, such as 001-account-recovery.",
+          "type": "string",
+          "pattern": "^[0-9]{3,}-[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "title": { "type": "string", "minLength": 1 }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/criterion" }
+    },
+    "links": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/link" }
+    },
+    "waivers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/waiver" }
+    }
+  },
+  "$defs": {
+    "criterionId": {
+      "type": "string",
+      "pattern": "^AC-[0-9]{3,}$"
+    },
+    "level": {
+      "description": "Verification level (ADR-007, ADR-009). unit < component < integration < acceptance form one ordered chain; acceptance is the end-to-end level. contract, architecture and non-functional are separate kinds.",
+      "enum": ["unit", "component", "integration", "acceptance", "contract", "architecture", "non-functional"]
+    },
+    "checkId": {
+      "description": "A check as the test runner reports it: <JUnit classname>::<JUnit name> (ADR-015).",
+      "type": "string",
+      "pattern": "^[^:\\s][^\\n]*::[^\\n]+$"
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "level", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/criterionId" },
+        "level": { "$ref": "#/$defs/level" },
+        "text": {
+          "description": "One observable outcome, ideally Given ..., when ..., then ... Checked by the quality rules (ADR-018).",
+          "type": "string",
+          "minLength": 1
+        },
+        "requiredArtifacts": {
+          "description": "Kinds of attachment a passing check must provide for this criterion, such as screenshot or trace (ADR-022).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterion", "check", "level"],
+      "properties": {
+        "criterion": { "$ref": "#/$defs/criterionId" },
+        "check": { "$ref": "#/$defs/checkId" },
+        "level": { "$ref": "#/$defs/level" },
+        "dependencies": {
+          "description": "For integration-level checks: which dependencies are real and which are simulated (ADR-007).",
+          "type": "string"
+        }
+      }
+    },
+    "waiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterion", "approver", "reason", "scope"],
+      "properties": {
+        "criterion": { "$ref": "#/$defs/criterionId" },
+        "approver": { "description": "The named human granting the waiver.", "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

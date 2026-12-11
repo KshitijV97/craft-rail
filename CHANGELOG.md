@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes are recorded here. The project follows semantic versioning; nothing has been released yet.
+
+## Unreleased
+
+- M0: Go module and `craftrail` command skeleton with `--version`, `version` and `help`; exit code `2` for invalid input (ADR-013).
+- M0: CI on macOS, Linux and Windows (gofmt, vet, tests, build) and a release dry run; tag-triggered release workflow publishing archives for six platforms with checksums.
+- M0: ADR-002 to ADR-015 carried over from the archived repository with supersession notes; ADR-016 to ADR-025 record the decisions of 10–11 December 2026.
+- M0: Draft JSON Schema for feature files, an example feature, and the glossary.

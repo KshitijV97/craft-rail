@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "craftrail.feature/1",
+  "feature": {
+    "id": "001-account-recovery",
+    "title": "Account recovery by email"
+  },
+  "criteria": [
+    {
+      "id": "AC-001",
+      "level": "integration",
+      "text": "Given a registered email address, when the user requests a reset, then one reset email is queued within 5 seconds."
+    },
+    {
+      "id": "AC-002",
+      "level": "acceptance",
+      "text": "Given a valid reset link, when the user sets a new password, then they are signed in and the old password no longer works.",
+      "requiredArtifacts": ["screenshot", "trace"]
+    },
+    {
+      "id": "AC-003",
+      "level": "unit",
+      "text": "Given a reset token older than 30 minutes, when it is used, then the request is rejected with an expired-token error."
+    }
+  ],
+  "links": [
+    {
+      "criterion": "AC-001",
+      "check": "tests.integration.test_reset::test_reset_email_is_queued",
+      "level": "integration",
+      "dependencies": "Real database; simulated mail provider"
+    },
+    {
+      "criterion": "AC-002",
+      "check": "e2e/reset.spec.ts::sets a new password and signs in",
+      "level": "acceptance"
+    }
+  ],
+  "waivers": [
+    {
+      "criterion": "AC-003",
+      "approver": "Project owner",
+      "reason": "Token expiry is enforced by the identity provider; covered by its own test suite.",
+      "scope": "Until the in-house token service replaces the provider"
+    }
+  ]
+}
