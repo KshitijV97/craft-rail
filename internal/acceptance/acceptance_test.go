@@ -103,6 +103,53 @@ func TestCompare(t *testing.T) {
 		{name: "a removed waiver is a change",
 			edit:    func(f *feature.Feature) { f.Waivers = nil },
 			changes: []Change{{Kind: Removed, Item: WaiverItem, Feature: id, Criterion: "AC-002"}}},
+
+		// ADR-027: criterion changes that can loosen a verdict.
+		{name: "lowering a criterion's required level is a change",
+			edit:    func(f *feature.Feature) { f.Criteria[1].Level = verdict.Unit },
+			changes: []Change{{Kind: Changed, Item: CriterionItem, Feature: id, Criterion: "AC-002", Fields: []string{"level"}}}},
+		{name: "raising a criterion's required level is a change too",
+			edit:    func(f *feature.Feature) { f.Criteria[0].Level = verdict.Acceptance },
+			changes: []Change{{Kind: Changed, Item: CriterionItem, Feature: id, Criterion: "AC-001", Fields: []string{"level"}}}},
+		{name: "changing a separate kind is a change",
+			edit:    func(f *feature.Feature) { f.Criteria[0].Level = verdict.Contract },
+			changes: []Change{{Kind: Changed, Item: CriterionItem, Feature: id, Criterion: "AC-001", Fields: []string{"level"}}}},
+		{name: "adding a required artifact is a change",
+			edit:    func(f *feature.Feature) { f.Criteria[0].RequiredArtifacts = []string{"screenshot"} },
+			changes: []Change{{Kind: Changed, Item: CriterionItem, Feature: id, Criterion: "AC-001", Fields: []string{"required_artifacts"}}}},
+		{name: "level and artifacts changing together lists both",
+			edit: func(f *feature.Feature) {
+				f.Criteria[0].Level = verdict.Acceptance
+				f.Criteria[0].RequiredArtifacts = []string{"trace"}
+			},
+			changes: []Change{{Kind: Changed, Item: CriterionItem, Feature: id, Criterion: "AC-001", Fields: []string{"level", "required_artifacts"}}}},
+		{name: "deleting a criterion with its link and waiver flags all three",
+			edit: func(f *feature.Feature) {
+				f.Criteria = f.Criteria[:1]
+				f.Links = f.Links[:1]
+				f.Waivers = nil
+			},
+			changes: []Change{
+				{Kind: Removed, Item: CriterionItem, Feature: id, Criterion: "AC-002"},
+				{Kind: Removed, Item: LinkItem, Feature: id, Criterion: "AC-002", Check: checkB},
+				{Kind: Removed, Item: WaiverItem, Feature: id, Criterion: "AC-002"},
+			}},
+		{name: "renaming a criterion ID removes the old one",
+			edit: func(f *feature.Feature) {
+				f.Criteria[0].ID = "AC-010"
+				f.Links[0].Criterion = "AC-010"
+			},
+			changes: []Change{
+				{Kind: Removed, Item: CriterionItem, Feature: id, Criterion: "AC-001"},
+				{Kind: Removed, Item: LinkItem, Feature: id, Criterion: "AC-001", Check: checkA},
+				{Kind: Added, Item: LinkItem, Feature: id, Criterion: "AC-010", Check: checkA},
+			},
+			proposedLinks: []int{0}},
+		{name: "a new criterion is not an acceptance change",
+			edit: func(f *feature.Feature) {
+				f.Criteria = append(f.Criteria, feature.Criterion{ID: "AC-003", Level: verdict.Unit, Text: "New."})
+			},
+			changes: []Change{}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -143,7 +190,9 @@ func TestNewFeatureProposesEverything(t *testing.T) {
 func TestRemovedFeatureRemovesEverything(t *testing.T) {
 	got := Compare([]feature.Feature{base()}, nil)
 	want := []Change{
+		{Kind: Removed, Item: CriterionItem, Feature: base().ID, Criterion: "AC-001"},
 		{Kind: Removed, Item: LinkItem, Feature: base().ID, Criterion: "AC-001", Check: checkA},
+		{Kind: Removed, Item: CriterionItem, Feature: base().ID, Criterion: "AC-002"},
 		{Kind: Removed, Item: LinkItem, Feature: base().ID, Criterion: "AC-002", Check: checkB},
 		{Kind: Removed, Item: WaiverItem, Feature: base().ID, Criterion: "AC-002"},
 	}
@@ -178,6 +227,27 @@ func TestChangesAreSorted(t *testing.T) {
 	}
 	if first[0].Feature != "000-first" || first[0].Criterion != "AC-001" {
 		t.Errorf("first change = %+v, want 000-first AC-001", first[0])
+	}
+}
+
+func TestRequiredArtifactOrderIsNotAChange(t *testing.T) {
+	b := base()
+	b.Criteria[0].RequiredArtifacts = []string{"screenshot", "trace"}
+	branch := clone(b)
+	branch.Criteria[0].RequiredArtifacts = []string{"trace", "screenshot", "trace"}
+	if got := Compare([]feature.Feature{b}, []feature.Feature{branch}).Changes; len(got) != 0 {
+		t.Errorf("unexpected changes %+v", got)
+	}
+}
+
+func TestReplacingOneRequiredArtifactWithAnotherIsAChange(t *testing.T) {
+	b := base()
+	b.Criteria[0].RequiredArtifacts = []string{"screenshot"}
+	branch := clone(b)
+	branch.Criteria[0].RequiredArtifacts = []string{"trace"}
+	got := Compare([]feature.Feature{b}, []feature.Feature{branch}).Changes
+	if len(got) != 1 || got[0].Item != CriterionItem || got[0].Kind != Changed {
+		t.Errorf("changes = %+v, want one changed criterion", got)
 	}
 }
 

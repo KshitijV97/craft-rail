@@ -1,10 +1,13 @@
-// Package acceptance compares a branch's verification links and waivers with
-// those on the protected base branch (ADR-006, ADR-014).
+// Package acceptance compares a branch's verification links, waivers and
+// criteria with those on the protected base branch (ADR-006, ADR-014,
+// ADR-027).
 //
 // A link or waiver is accepted when the base holds it in exactly the same
 // form. Anything else on the branch is proposed and does not count toward a
-// status until merged. Every difference, added, changed or removed, is an
-// acceptance change, which a human must review before merge.
+// status until merged. Every difference to a link or waiver, added, changed
+// or removed, is an acceptance change, which a human must review before
+// merge. So is a removed criterion, or one whose required level or required
+// artifacts changed; a new criterion and a reworded one are not.
 //
 // The package is pure: callers load both sides; it reads nothing.
 package acceptance
@@ -25,18 +28,19 @@ const (
 	Removed Kind = "removed"
 )
 
-// Item says whether a change is to a link or a waiver.
+// Item says whether a change is to a criterion, a link or a waiver.
 type Item string
 
 // The items a change can be to.
 const (
-	LinkItem   Item = "link"
-	WaiverItem Item = "waiver"
+	CriterionItem Item = "criterion"
+	LinkItem      Item = "link"
+	WaiverItem    Item = "waiver"
 )
 
 // Change is one difference between the branch and the base. Check is empty
-// for a waiver. Fields names what differs for a changed item, in a fixed
-// order; it is nil otherwise.
+// for a criterion or a waiver. Fields names what differs for a changed item,
+// in a fixed order; it is nil otherwise.
 type Change struct {
 	Kind      Kind
 	Item      Item
@@ -73,6 +77,8 @@ func Compare(base, branch []feature.Feature) Result {
 		ProposedWaivers: map[string]map[int]bool{},
 		Changes:         []Change{},
 	}
+
+	r.Changes = append(r.Changes, criterionChanges(base, branch)...)
 
 	baseLinks := map[linkID]feature.Link{}
 	baseWaivers := map[linkID]feature.Waiver{}
@@ -144,6 +150,61 @@ func Compare(base, branch []feature.Feature) Result {
 		}
 	})
 	return r
+}
+
+// criterionChanges lists the criteria removed on the branch and those whose
+// required level or required artifacts changed (ADR-027). New criteria and
+// changed text are not acceptance changes.
+func criterionChanges(base, branch []feature.Feature) []Change {
+	onBranch := map[linkID]feature.Criterion{}
+	for _, f := range branch {
+		for _, c := range f.Criteria {
+			onBranch[linkID{f.ID, c.ID, ""}] = c
+		}
+	}
+	var out []Change
+	for _, f := range base {
+		for _, old := range f.Criteria {
+			now, ok := onBranch[linkID{f.ID, old.ID, ""}]
+			if !ok {
+				out = append(out, Change{Kind: Removed, Item: CriterionItem, Feature: f.ID, Criterion: old.ID})
+				continue
+			}
+			var fields []string
+			if old.Level != now.Level {
+				fields = append(fields, "level")
+			}
+			if !sameSet(old.RequiredArtifacts, now.RequiredArtifacts) {
+				fields = append(fields, "required_artifacts")
+			}
+			if fields != nil {
+				out = append(out, Change{Kind: Changed, Item: CriterionItem, Feature: f.ID, Criterion: old.ID, Fields: fields})
+			}
+		}
+	}
+	return out
+}
+
+// sameSet reports whether a and b hold the same strings, ignoring order and
+// repeats.
+func sameSet(a, b []string) bool {
+	in := func(xs []string) map[string]bool {
+		m := map[string]bool{}
+		for _, x := range xs {
+			m[x] = true
+		}
+		return m
+	}
+	ma, mb := in(a), in(b)
+	if len(ma) != len(mb) {
+		return false
+	}
+	for x := range ma {
+		if !mb[x] {
+			return false
+		}
+	}
+	return true
 }
 
 func mark(m map[string]map[int]bool, featureID string, i int) {

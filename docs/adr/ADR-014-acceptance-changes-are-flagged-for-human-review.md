@@ -1,6 +1,6 @@
 # ADR-014: Changes to links or waivers are flagged for human review
 
-- **Status:** accepted
+- **Status:** accepted; amended by ADR-027
 - **Date:** 2026-11-24
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-006](ADR-006-acceptance-is-recorded-on-the-protected-branch.md), [ADR-013](ADR-013-the-cli-output-is-the-integration-contract.md)
@@ -29,3 +29,5 @@ ADR-006 makes a link or waiver accepted once it is merged to the protected branc
 ## Supersedes / superseded by
 
 None.
+
+Amended by [ADR-027](ADR-027-criterion-changes-that-can-loosen-a-verdict-are-acceptance-changes.md): removing a criterion, or changing its required level or required artifacts, is also an acceptance change.

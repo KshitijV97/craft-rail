@@ -42,6 +42,7 @@ nav = [
     "adr/ADR-024-the-agent-loop-runs-through-thin-optional-adapters.md",
     "adr/ADR-025-craftrail-restarts-as-a-fresh-repository.md",
     "adr/ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md",
+    "adr/ADR-027-criterion-changes-that-can-loosen-a-verdict-are-acceptance-changes.md",
   ] },
 ]
 

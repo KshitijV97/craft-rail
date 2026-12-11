@@ -69,7 +69,7 @@ The single cause CraftRail reports for an acceptance criterion's status: `no-lin
 _Avoid_: Error, failure message
 
 **Acceptance change**:
-A verification link or waiver added, changed, or removed on a branch relative to its base. It is proposed until merged and is flagged for human review.
+A verification link or waiver added, changed, or removed on a branch relative to its base, or an acceptance criterion removed or given a different required level or required artifacts (ADR-027). A changed link or waiver is proposed until merged; every acceptance change is flagged for human review.
 _Avoid_: Spec change (too broad)
 
 **Roll-up**:

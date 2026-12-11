@@ -2,7 +2,7 @@
 
 Each record is named `ADR-NNN-short-title.md`. Accepted ADRs are historical records: to change a decision, write a new ADR that supersedes or amends it, and add a forward note to the old one. Never rewrite an accepted decision to match the code.
 
-ADR-002 to ADR-015 come from the [archived original repository](https://github.com/KshitijV97/craft-rail-framework-archive) and were reconfirmed on 10–11 December 2026. ADR-016 to ADR-025 record the decisions made then; ADR-026 followed the same day. ADR-001 (the Studio proposal) is retired.
+ADR-002 to ADR-015 come from the [archived original repository](https://github.com/KshitijV97/craft-rail-framework-archive) and were reconfirmed on 10–11 December 2026. ADR-016 to ADR-025 record the decisions made then; ADR-026 and ADR-027 followed the same day. ADR-001 (the Studio proposal) is retired.
 
 | ADR | Decision | Status |
 |---|---|---|
@@ -18,7 +18,7 @@ ADR-002 to ADR-015 come from the [archived original repository](https://github.c
 | [ADR-011](ADR-011-craftrail-conventions-stay-its-lifecycle-becomes-a-reference.md) | Conventions stay; the lifecycle becomes a reference workflow | superseded in part by ADR-025 |
 | [ADR-012](ADR-012-acceptance-criteria-live-in-craftrail-spec-files.md) | Acceptance criteria live only in CraftRail spec files | superseded by ADR-019 |
 | [ADR-013](ADR-013-the-cli-output-is-the-integration-contract.md) | The CLI's exit code and JSON output are the integration contract | accepted; amended by ADR-023 |
-| [ADR-014](ADR-014-acceptance-changes-are-flagged-for-human-review.md) | Changes to links or waivers are flagged for human review | accepted |
+| [ADR-014](ADR-014-acceptance-changes-are-flagged-for-human-review.md) | Changes to links or waivers are flagged for human review | accepted; amended by ADR-027 |
 | [ADR-015](ADR-015-criteria-links-and-waivers-are-written-as-markdown-in-the-feature-folder.md) | Criteria, links and waivers are written as Markdown | accepted; superseded in part by ADR-017 |
 | [ADR-016](ADR-016-craftrail-ships-as-a-single-static-go-binary.md) | CraftRail ships as a single static Go binary | accepted |
 | [ADR-017](ADR-017-criteria-may-be-written-in-markdown-yaml-or-json.md) | Criteria, links and waivers may be written in Markdown, YAML or JSON | accepted |
@@ -31,3 +31,4 @@ ADR-002 to ADR-015 come from the [archived original repository](https://github.c
 | [ADR-024](ADR-024-the-agent-loop-runs-through-thin-optional-adapters.md) | The agent loop runs through thin, optional adapters | accepted; amended by ADR-026 |
 | [ADR-025](ADR-025-craftrail-restarts-as-a-fresh-repository.md) | CraftRail restarts as a fresh repository | accepted; amended by ADR-026 |
 | [ADR-026](ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md) | CraftRail is set up by agents from an agent-first setup file | accepted |
+| [ADR-027](ADR-027-criterion-changes-that-can-loosen-a-verdict-are-acceptance-changes.md) | Criterion changes that can loosen a verdict are acceptance changes | accepted |
