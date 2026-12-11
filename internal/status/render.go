@@ -19,8 +19,9 @@ import (
 // ADR-023), and the acceptance object.
 type jsonReport struct {
 	Acceptance jsonAcceptance `json:"acceptance"`
-	// Advisory is true for every local run: only the CI verdict for a commit
-	// can satisfy the merge gate (ADR-020). It becomes false for CI runs in M2.
+	// Advisory is false only for the CI verdict for a commit, a run with
+	// --ci, which the CraftRail GitHub Action makes; only that verdict can
+	// satisfy the merge gate (ADR-020).
 	Advisory   bool            `json:"advisory"`
 	Commit     string          `json:"commit"`
 	Criteria   []jsonCriterion `json:"criteria"`
@@ -119,7 +120,7 @@ func (r Report) JSON() []byte {
 			Checked:             r.Base != nil,
 			SatisfiedIfAccepted: r.SatisfiedIfAccepted(),
 		},
-		Advisory:   true,
+		Advisory:   !r.CI,
 		Commit:     r.Commit,
 		Criteria:   []jsonCriterion{},
 		Dirty:      r.Dirty,
@@ -175,7 +176,11 @@ func (r Report) Text() []byte {
 	if len(short) > 12 {
 		short = short[:12]
 	}
-	fmt.Fprintf(&b, "craftrail status at %s (advisory: local runs never satisfy the merge gate)\n", short)
+	if r.CI {
+		fmt.Fprintf(&b, "craftrail status at %s (CI verdict for this commit)\n", short)
+	} else {
+		fmt.Fprintf(&b, "craftrail status at %s (advisory: local runs never satisfy the merge gate)\n", short)
+	}
 	if r.Dirty {
 		b.WriteString("Tracked files differ from HEAD: results from this run count as stale.\n")
 	}

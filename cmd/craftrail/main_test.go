@@ -320,3 +320,24 @@ func TestStatusBase(t *testing.T) {
 		t.Fatalf("missing base: exit %d, stderr %s", code, errOut)
 	}
 }
+
+func TestStatusCIFlagNeedsCI(t *testing.T) {
+	repo, report := statusRepo(t)
+	for _, tt := range []struct {
+		env  string
+		code int
+	}{{"", 2}, {"1", 2}, {"true", 1}} {
+		t.Setenv("CI", tt.env)
+		var stdout, stderr bytes.Buffer
+		code := run([]string{"status", "--repo", repo, "--junit", report, "--ci", "--format", "json"}, &stdout, &stderr)
+		if code != tt.code {
+			t.Errorf("CI=%q: exit %d, want %d; stderr %s", tt.env, code, tt.code, stderr.String())
+		}
+		if tt.code == 2 && !strings.Contains(stderr.String(), "--ci is for CI runs") {
+			t.Errorf("CI=%q: stderr %s", tt.env, stderr.String())
+		}
+		if tt.code == 1 && !strings.Contains(stdout.String(), `"advisory": false`) {
+			t.Errorf("CI=%q: output not labelled as the CI verdict", tt.env)
+		}
+	}
+}
