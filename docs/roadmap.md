@@ -12,7 +12,7 @@ Agreed on 11 December 2026. The five differentiators land in this order: commit-
 | **M5** Independent reviewer | Review packet, configured reviewer command, different-model check, citation check at file and line, verdict log, human override (ADR-021). | A link with no real covering assertion is rejected; a valid one is accepted and replayable | planned |
 | **M6** End-to-end evidence | Required artifacts per criterion, presence and hash checks, Playwright and API runner recipes (ADR-022). | An `acceptance`-level criterion passes only with a passing end-to-end result and its artifacts at this commit | planned |
 | **M7** Importers and integrations | Spec Kit and OpenSpec read in place; GitHub Issues and Projects snapshots with drift review (ADR-019). Spec Kit extension and Compound Engineering-compatible skill (ADR-024). | A Spec Kit project gets its first verdict without rewriting its specs | planned |
-| **M8** v1 validation and release | Run on a real project with an agent building a feature; time install to first verdict; fix what breaks; tag 1.0. The Jira importer starts as v1.1. | At least one false "done" caught in the wild; under 10 minutes from install to first verdict | planned |
+| **M8** v1 validation and release | Run on a real project with an agent building a feature; time install to first verdict; fix what breaks; Homebrew tap (deferred from M3); tag 1.0. The Jira importer starts as v1.1. | At least one false "done" caught in the wild; under 10 minutes from install to first verdict | planned |
 
 ## Open questions
 
@@ -20,4 +20,4 @@ Settled in the [M1 plan](plans/m1.md): the YAML library (`go.yaml.in/yaml/v3`) a
 
 Settled in the [M2 plan](plans/m2.md): the GitHub Action lives at this repository's root.
 
-- Homebrew tap location and timing, and whether the MCP adapter uses the official Go MCP SDK (amending ADR-016) or a standard-library stdio implementation (ADR-026). Both are proposed in the [M3 plan](plans/m3.md) and wait for the project owner.
+Settled in the [M3 plan](plans/m3.md): the MCP server uses the standard library, and the Homebrew tap is deferred to M8.
