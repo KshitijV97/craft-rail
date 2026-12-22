@@ -29,6 +29,8 @@ CraftRail works alongside agent workflow tools such as Spec Kit, OpenSpec, Compo
 
 ## Who it helps
 
+To decide whether CraftRail fits and set it up in a new or existing project, read the [adoption guide](docs/adoption.md).
+
 These are design goals; the milestone that delivers each is in brackets.
 
 ### Solo builders

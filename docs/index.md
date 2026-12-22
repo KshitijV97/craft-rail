@@ -42,6 +42,7 @@ craftrail --version
 
 ## Read next
 
+- [Who CraftRail is for, and how to adopt it](adoption.md): whether it fits, and setup in new and existing projects.
 - [Roadmap](roadmap.md): milestones M0 to M8 and what each must prove.
 - [Decisions](adr/README.md): the architecture decision records. Start with [ADR-002](adr/ADR-002-evidence-gated-acceptance-is-the-core.md) and [ADR-025](adr/ADR-025-craftrail-restarts-as-a-fresh-repository.md).
 - [Glossary](https://github.com/KshitijV97/craft-rail/blob/main/GLOSSARY.md): CraftRail's vocabulary.
