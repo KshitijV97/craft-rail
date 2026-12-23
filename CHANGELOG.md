@@ -4,7 +4,7 @@ All notable changes are recorded here. The project follows semantic versioning; 
 
 ## Unreleased
 
-Nothing yet.
+- Docs: an adoption guide (`docs/adoption.md`) covering who CraftRail is for, setup in new and existing projects, and what counts as evidence.
 
 ## v0.3.0 (2026-12-11): M2, accepted links, waivers and the CI gate
 
