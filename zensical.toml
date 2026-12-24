@@ -45,6 +45,7 @@ nav = [
     "adr/ADR-025-craftrail-restarts-as-a-fresh-repository.md",
     "adr/ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md",
     "adr/ADR-027-criterion-changes-that-can-loosen-a-verdict-are-acceptance-changes.md",
+    "adr/ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md",
   ] },
 ]
 

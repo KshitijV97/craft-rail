@@ -1,6 +1,6 @@
 # ADR-020: CI computes the authoritative verdict; local runs are advisory
 
-- **Status:** accepted
+- **Status:** accepted; amended by ADR-028
 - **Date:** 2026-12-11
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-004](ADR-004-evidence-is-fresh-only-at-its-commit.md), [ADR-008](ADR-008-links-live-in-spec-files-and-evidence-comes-from-junit.md), [ADR-014](ADR-014-acceptance-changes-are-flagged-for-human-review.md)
@@ -28,3 +28,5 @@ An agent can write any file in the repository, so an evidence or verdict file co
 ## Supersedes / superseded by
 
 None.
+
+Amended by [ADR-028](ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md): local runs count a report only if `craftrail run` recorded it at the commit; CI runs do not need a record.

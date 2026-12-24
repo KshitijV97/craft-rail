@@ -21,3 +21,5 @@ Settled in the [M1 plan](plans/m1.md): the YAML library (`go.yaml.in/yaml/v3`) a
 Settled in the [M2 plan](plans/m2.md): the GitHub Action lives at this repository's root.
 
 Settled in the [M3 plan](plans/m3.md): the MCP server uses the standard library, and the Homebrew tap is deferred to M8.
+
+Settled on 24 December 2026 by [ADR-028](adr/ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md): a leftover local report must not count as fresh evidence. `craftrail run` is built as the first slice of M3.
