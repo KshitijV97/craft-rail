@@ -2,7 +2,7 @@
 
 Each record is named `ADR-NNN-short-title.md`. Accepted ADRs are historical records: to change a decision, write a new ADR that supersedes or amends it, and add a forward note to the old one. Never rewrite an accepted decision to match the code.
 
-ADR-002 to ADR-015 come from the [archived original repository](https://github.com/KshitijV97/craft-rail-framework-archive) and were reconfirmed on 10–11 December 2026. ADR-016 to ADR-025 record the decisions made then; ADR-026 and ADR-027 followed the same day. ADR-001 (the Studio proposal) is retired.
+ADR-002 to ADR-015 come from the [archived original repository](https://github.com/KshitijV97/craft-rail-framework-archive) and were reconfirmed on 10–11 December 2026. ADR-016 to ADR-025 record the decisions made then; ADR-026 and ADR-027 followed the same day. ADR-028 is proposed and not in force until accepted. ADR-001 (the Studio proposal) is retired.
 
 | ADR | Decision | Status |
 |---|---|---|
@@ -32,3 +32,4 @@ ADR-002 to ADR-015 come from the [archived original repository](https://github.c
 | [ADR-025](ADR-025-craftrail-restarts-as-a-fresh-repository.md) | CraftRail restarts as a fresh repository | accepted; amended by ADR-026 |
 | [ADR-026](ADR-026-craftrail-is-set-up-by-agents-from-an-agent-first-setup-file.md) | CraftRail is set up by agents from an agent-first setup file | accepted |
 | [ADR-027](ADR-027-criterion-changes-that-can-loosen-a-verdict-are-acceptance-changes.md) | Criterion changes that can loosen a verdict are acceptance changes | accepted |
+| [ADR-028](ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md) | Local evidence counts only with a record of its run | proposed |

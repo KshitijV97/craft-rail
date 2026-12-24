@@ -4,6 +4,7 @@ All notable changes are recorded here. The project follows semantic versioning; 
 
 ## Unreleased
 
+- ADR-028 (proposed): `craftrail run` would record which commit the tests ran on, and local reports without a matching record would count as stale. Nothing has changed in the CLI yet.
 - Docs: an adoption guide (`docs/adoption.md`) covering who CraftRail is for, setup in new and existing projects, and what counts as evidence.
 
 ## v0.3.0 (2026-12-11): M2, accepted links, waivers and the CI gate
