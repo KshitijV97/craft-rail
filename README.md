@@ -66,13 +66,19 @@ craftrail --version
 
 ## Use
 
-Write each feature's acceptance criteria, links and waivers in `specs/NNN-name/`, as Markdown (`spec.md` and `verification.md`), YAML (`feature.yaml`) or JSON (`feature.json`). Run your tests with JUnit XML output, then from the repository root:
+Write each feature's acceptance criteria, links and waivers in `specs/NNN-name/`, as Markdown (`spec.md` and `verification.md`), YAML (`feature.yaml`) or JSON (`feature.json`). Commit your work. Then, from the repository root, run your tests through `craftrail run`, naming the JUnit XML report they write:
+
+```bash
+craftrail run --junit reports/junit.xml -- pytest --junit-xml=reports/junit.xml
+```
 
 ```bash
 craftrail status --junit reports/junit.xml
 ```
 
-It prints each criterion's status, with a reason code when the criterion isn't satisfied. Add `--format json` for the versioned `craftrail.status/2` output that agents and CI read. Results only count when no tracked file differs from `HEAD`. A local run is advisory: in M2, CI's verdict for a commit becomes the merge gate.
+`craftrail run` deletes the old report, runs your command, and records in the git directory which commit the new report belongs to. Without that record, a local `craftrail status` treats the report as `stale`, so one left over from an earlier commit can't verify anything (ADR-028). It exits with your command's own code. For a pipeline, use a script or `-- sh -c "..."`. It is newer than v0.3.0, which has no `run` command and counts any report given to it.
+
+It prints each criterion's status, with a reason code when the criterion isn't satisfied. Add `--format json` for the versioned `craftrail.status/2` output that agents and CI read. Results only count when no tracked file differs from `HEAD`. A local run is advisory: CI's verdict for a commit is the merge gate.
 
 On a pull-request branch, add `--base origin/main` (fetched, with enough history to reach where the branch started). Then only links and waivers already on the base count. Any link or waiver the branch adds, changes or removes, and any criterion it removes or gives a different required level or required artifacts, is listed as an acceptance change for a human to review.
 
@@ -96,6 +102,8 @@ The CraftRail gate is a GitHub Action in this repository. Run your tests with JU
     junit: ${{ runner.temp }}/junit.xml
 ```
 
+The action runs `craftrail status --ci`, which doesn't need `craftrail run`: it trusts the workflow to produce the reports in the same run. Never restore them from a cache or an earlier run.
+
 On a pull request it compares with `origin/<base branch>`, fetching the history it needs. Then it:
 
 - installs the release binary after checking it against the release's `checksums.txt`;
@@ -108,7 +116,7 @@ The check fails on exit `1` (work left) and `2` (invalid input). On exit `3` it 
 
 ```text
 cmd/craftrail/    The CLI entry point
-internal/         Feature files in three forms, JUnit evidence, read-only git, acceptance against the base, and the verdict rules
+internal/         Feature files in three forms, JUnit evidence and run records, the test runner behind craftrail run, read-only git, acceptance against the base, and the verdict rules
 schema/           JSON Schema for feature files (draft) and its Go embedding
 examples/         Example feature files
 specs/            This repository's own feature files, checked by craftrail status in CI

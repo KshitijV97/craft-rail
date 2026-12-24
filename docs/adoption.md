@@ -126,7 +126,10 @@ Exit 0: every criterion is verified or waived.
 ```
 
 !!! warning "Commit first, then rerun the tests"
-    With uncommitted changes to tracked files, results count as `stale`. After a new commit, always rerun the tests: CraftRail ties a report to the commit you are on when you run it, so a leftover report from an earlier commit would count as current. CI avoids this by running the tests and CraftRail in the same job.
+    With uncommitted changes to tracked files, results count as `stale`. After a new commit, always rerun the tests: CraftRail ties a report to the commit you are on when you run it, so a leftover report from an earlier commit would count as current. CI avoids this by running the tests and CraftRail in the same job. Never restore a report from a cache.
+
+!!! note "After v0.3.0: run the tests through CraftRail"
+    The next release catches leftover reports itself. Run your tests with `craftrail run --junit reports/junit.xml -- pytest --junit-xml=reports/junit.xml`: it deletes the old report, runs the command and records the commit. Outside CI, `craftrail status` then treats a report without a matching record as `stale`. The CI setup below doesn't change.
 
 This local verdict is advisory. Without `--base`, it also counts links and waivers nobody has accepted yet. To see what the merge gate will see, compare with the base branch:
 
@@ -226,7 +229,7 @@ Any agent that can run a command can use CraftRail. Until the ready-made instruc
 | `no-link` | No check is linked | Write a test and propose a link |
 | `no-evidence` | No report was given | Run the tests and pass the report with `--junit` |
 | `check-not-found` | The linked check isn't in the report | Run that test, or correct a renamed check |
-| `stale` | The results aren't tied to this commit | Commit, then rerun the tests |
+| `stale` | The results aren't tied to this commit | Commit, then rerun the tests (after v0.3.0, through `craftrail run`) |
 | `skipped` | The check was skipped | Make it run |
 | `below-level` | The check is of a lower or different kind than required | Write a check at the required level |
 | `failed` | The check failed | Fix the code or the test |

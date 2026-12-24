@@ -89,7 +89,21 @@ func newRepo(t *testing.T, form string) (repo, report string) {
 	gitT(t, repo, "commit", "-q", "-m", "init")
 	report = filepath.Join(base, "junit.xml")
 	write(t, report, guestReport)
+	record(t, repo, report)
 	return repo, report
+}
+
+// record does what "craftrail run" does after the tests: it ties report to
+// the commit repo is at (ADR-028).
+func record(t *testing.T, repo, report string) {
+	t.Helper()
+	data, err := os.ReadFile(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := evidence.Record(repo, gitT(t, repo, "rev-parse", "HEAD"), []string{evidence.Hash(data)}); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func run(t *testing.T, opts Options) Report {
@@ -270,6 +284,7 @@ func TestAllSatisfiedExitsZero(t *testing.T) {
 <testcase classname="tests.checkout.GuestTests" name="test_card_payment_creates_order"/>
 <testcase classname="tests.checkout.AddressTests" name="test_postcode | rejects"/>
 </testsuite>`)
+	record(t, repo, report)
 	r := run(t, Options{Repo: repo, JUnit: []string{report}})
 	if r.ExitCode() != ExitSatisfied {
 		t.Errorf("exit %d, statuses %v", r.ExitCode(), statuses(r))

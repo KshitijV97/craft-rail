@@ -49,8 +49,12 @@ The recorded result of a check run, tied to the commit and environment it ran ag
 _Avoid_: Proof, test output (one input to evidence, not evidence itself)
 
 **Fresh evidence**:
-Evidence produced at the commit being judged. Evidence from any other commit is **stale** and does not count. Runs made while a tracked file differed from that commit, staged or not, are tied to no commit, so they are never fresh.
+Evidence produced at the commit being judged. Evidence from any other commit is **stale** and does not count. Runs made while a tracked file differed from that commit, staged or not, are tied to no commit, so they are never fresh. Outside CI, a report also needs a run record at that commit.
 _Avoid_: Recent, up to date
+
+**Run record**:
+A note `craftrail run` leaves in the git directory that a report, identified by its hash, was produced at a commit. Outside CI, a report without one at the commit being judged is stale. It catches leftover reports, not forgery.
+_Avoid_: Verdict (it holds no outcome), stored evidence
 
 **Verification status**:
 The state of an acceptance criterion, computed from its accepted verification links, their evidence, and any waiver. It is never typed in by hand. Its values are:
