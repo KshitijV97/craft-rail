@@ -1,6 +1,6 @@
 # ADR-028: Local evidence counts only with a record of its run
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-24
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-004](ADR-004-evidence-is-fresh-only-at-its-commit.md), [ADR-008](ADR-008-links-live-in-spec-files-and-evidence-comes-from-junit.md), [ADR-020](ADR-020-ci-computes-the-authoritative-verdict.md), [ADR-022](ADR-022-runtime-evidence-is-consumed-not-orchestrated.md), [ADR-024](ADR-024-the-agent-loop-runs-through-thin-optional-adapters.md), [issue 26](https://github.com/KshitijV97/craft-rail/issues/26)
@@ -68,7 +68,7 @@ The commit has to be observed while the tests run, so something of CraftRail's h
 
 ## Supersedes / superseded by
 
-None. If accepted, amends:
+None. Amends:
 
 - [ADR-008](ADR-008-links-live-in-spec-files-and-evidence-comes-from-junit.md): locally, the commit is observed when the tests run, not when the report is read.
 - [ADR-020](ADR-020-ci-computes-the-authoritative-verdict.md): local runs need a record that CI runs do not, so the two no longer use exactly the same rules.

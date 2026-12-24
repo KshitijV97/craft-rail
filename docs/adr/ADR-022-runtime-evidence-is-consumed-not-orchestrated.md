@@ -1,6 +1,6 @@
 # ADR-022: Runtime evidence is consumed, not orchestrated
 
-- **Status:** accepted
+- **Status:** accepted; amended by ADR-028
 - **Date:** 2026-12-11
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-007](ADR-007-acceptance-criteria-declare-a-required-verification-level.md), [ADR-008](ADR-008-links-live-in-spec-files-and-evidence-comes-from-junit.md), [ADR-009](ADR-009-failing-outranks-waived-and-levels-form-one-chain.md)
@@ -30,3 +30,5 @@
 ## Supersedes / superseded by
 
 None.
+
+Amended by [ADR-028](ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md): CraftRail may start the project's test command when asked to, through `craftrail run`; it still never starts or drives the application.

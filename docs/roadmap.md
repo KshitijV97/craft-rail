@@ -16,10 +16,10 @@ Agreed on 11 December 2026. The five differentiators land in this order: commit-
 
 ## Open questions
 
-Open: whether to accept [ADR-028](adr/ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md), which stops a leftover local report from counting as fresh evidence. It should be settled before the M3 Stop hook (slice 4) ships.
-
 Settled in the [M1 plan](plans/m1.md): the YAML library (`go.yaml.in/yaml/v3`) and the YAML and JSON file names (`feature.yaml`, `feature.json`).
 
 Settled in the [M2 plan](plans/m2.md): the GitHub Action lives at this repository's root.
 
 Settled in the [M3 plan](plans/m3.md): the MCP server uses the standard library, and the Homebrew tap is deferred to M8.
+
+Settled on 24 December 2026 by [ADR-028](adr/ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md): a leftover local report must not count as fresh evidence. `craftrail run` is built as the first slice of M3.

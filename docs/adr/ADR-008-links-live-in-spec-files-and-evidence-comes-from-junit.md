@@ -1,6 +1,6 @@
 # ADR-008: Links and waivers live in spec files; evidence starts with JUnit XML
 
-- **Status:** accepted
+- **Status:** accepted; amended by ADR-028
 - **Date:** 2026-11-24
 - **Decision owner:** CraftRail project owner
 - **Related:** [ADR-004](ADR-004-evidence-is-fresh-only-at-its-commit.md), [ADR-006](ADR-006-acceptance-is-recorded-on-the-protected-branch.md), [ADR-007](ADR-007-acceptance-criteria-declare-a-required-verification-level.md)
@@ -32,3 +32,5 @@ ADR-006 makes acceptance depend on review of the files that hold links and waive
 ## Supersedes / superseded by
 
 None.
+
+Amended by [ADR-028](ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md): locally, the commit is observed when the tests run, through `craftrail run`, not when the report is read.
