@@ -35,6 +35,7 @@ CraftRail is a deterministic verification gate for AI coding agents: a single Go
 - `specs/`: this repository's own feature files. CI checks them with `craftrail status`; when a change adds or alters behaviour covered by a criterion, keep its links accurate. Never edit a link or waiver to make a verdict pass.
 - `main` is protected: merging needs a pull request and a passing `craftrail gate` check, which runs the released action pinned in `.github/workflows/ci.yml`. A pull request that adds, changes or removes a link or waiver, or removes or re-levels a criterion, fails that check with exit 3 until the maintainer accepts it by overriding as an admin. Say so in the pull request; don't try to get around it.
 - `tools/`: CI and documentation helpers (`tools/gojunit` turns `go test -json` into JUnit), not part of the binary.
+- `docs/guide.md`: the guide for coding agents, embedded by `guide.go` and printed by `craftrail guide`. A new status, reason code, level or exit code must be added there; a test checks it. Don't name ADRs in it, because the site rewrites their numbers.
 - `docs/adr/`: decisions. `docs/roadmap.md`: milestones.
 
 ## Issues

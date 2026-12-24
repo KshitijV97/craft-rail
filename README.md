@@ -84,6 +84,18 @@ On a pull-request branch, add `--base origin/main` (fetched, with enough history
 
 Exit codes, highest first: `2` invalid input; `1` a criterion isn't verified or waived, even counting the branch's own links and waivers, so there's work left; `3` the only thing left is a human's review of acceptance changes; `0` every criterion is verified or waived.
 
+For agents, two commands print documents that match the installed version (newer than v0.3.0):
+
+```bash
+craftrail guide
+```
+
+```bash
+craftrail schema
+```
+
+`craftrail guide` prints the [guide for coding agents](docs/guide.md): the loop, what to do about each reason code, the feature-file forms, and what only a human may do. `craftrail schema` prints the JSON Schema for `feature.yaml` and `feature.json`.
+
 To move a feature between forms:
 
 ```bash
@@ -120,6 +132,7 @@ internal/         Feature files in three forms, JUnit evidence and run records, 
 schema/           JSON Schema for feature files (draft) and its Go embedding
 examples/         Example feature files
 specs/            This repository's own feature files, checked by craftrail status in CI
+docs/guide.md     The guide for coding agents; guide.go embeds it for craftrail guide
 docs/adr/         Architecture decisions (start with ADR-002 and ADR-025)
 docs/roadmap.md   Milestones M0 to M8 and their exit criteria
 action.yml        The CraftRail gate as a GitHub Action
