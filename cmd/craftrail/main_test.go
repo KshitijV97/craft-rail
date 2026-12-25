@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/KshitijV97/craft-rail/internal/evidence"
 )
 
 func TestRun(t *testing.T) {
@@ -187,7 +189,25 @@ func statusRepo(t *testing.T) (string, string) {
 	if err := os.WriteFile(report, []byte(`<testsuite><testcase classname="tests.checkout.GuestTests" name="test_card_payment_creates_order"/></testsuite>`), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	record(t, repo, report)
 	return repo, report
+}
+
+// record does what "craftrail run" does after the tests: it ties report to
+// the commit repo is at (ADR-028).
+func record(t *testing.T, repo, report string) {
+	t.Helper()
+	data, err := os.ReadFile(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	head, err := evidence.Head(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := evidence.Record(repo, head, []string{evidence.Hash(data)}); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestStatus(t *testing.T) {
@@ -285,6 +305,7 @@ func TestStatusBase(t *testing.T) {
 	if err := os.WriteFile(report, []byte(full), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	record(t, repo, report)
 	gitC(t, repo, "branch", "-M", "main")
 	gitC(t, repo, "switch", "-q", "-c", "feature")
 
@@ -311,6 +332,7 @@ func TestStatusBase(t *testing.T) {
 		t.Fatal(err)
 	}
 	gitC(t, repo, "commit", "-q", "-am", "rewrite the waiver")
+	record(t, repo, report)
 	code, out, errOut := status("main")
 	if code != 3 || !strings.Contains(out, "changed  waiver     002-guest-checkout:AC-003  (approver)") {
 		t.Fatalf("rewritten waiver: exit %d\n%s%s", code, out, errOut)

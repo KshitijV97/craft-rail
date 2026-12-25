@@ -6,6 +6,8 @@
 // every attribute other than a testcase's classname and name are ignored, and
 // Stamp attaches the commit CraftRail read from git itself. A result from a
 // working tree that differs from HEAD gets no commit, so it is never fresh.
+// Outside CI, neither does one whose report has no run record at HEAD (see
+// record.go).
 //
 // Reports are untrusted input. A file that is too large, or that declares a
 // DTD or an entity, is rejected before any XML parsing; the parser expands no
@@ -64,22 +66,43 @@ type ReportError struct {
 
 func (e *ReportError) Error() string { return e.Source + ": " + e.Msg }
 
+// Report is one report file: its observations and the hash of the bytes they
+// were parsed from, which is what a run record names (ADR-028).
+type Report struct {
+	Path         string
+	Hash         string
+	Observations []Observation
+}
+
 // ReadReports parses every report in the order given. Runs are never merged:
 // deciding between several runs of one check is the verdict rules' job.
-func ReadReports(paths []string) ([]Observation, error) {
-	var all []Observation
+func ReadReports(paths []string) ([]Report, error) {
+	var all []Report
 	for _, path := range paths {
-		obs, err := ReadReport(path)
+		data, err := ReadFile(path)
 		if err != nil {
 			return nil, err
 		}
-		all = append(all, obs...)
+		obs, err := ParseReport(data, path)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, Report{Path: path, Hash: Hash(data), Observations: obs})
 	}
 	return all, nil
 }
 
 // ReadReport parses one report file into observations in document order.
 func ReadReport(path string) ([]Observation, error) {
+	reports, err := ReadReports([]string{path})
+	if err != nil {
+		return nil, err
+	}
+	return reports[0].Observations, nil
+}
+
+// ReadFile reads a report's bytes, refusing one larger than the size cap.
+func ReadFile(path string) ([]byte, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, &ReportError{path, "cannot read report: " + reason(err)}
@@ -92,7 +115,7 @@ func ReadReport(path string) ([]Observation, error) {
 	if int64(len(data)) > maxReportBytes {
 		return nil, &ReportError{path, fmt.Sprintf("report is larger than %d bytes", maxReportBytes)}
 	}
-	return ParseReport(data, path)
+	return data, nil
 }
 
 func reason(err error) string {

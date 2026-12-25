@@ -54,7 +54,8 @@ type Options struct {
 	// means acceptance is not checked: every link and waiver counts.
 	Base string
 	// CI marks the run as the CI verdict for the commit, which only the
-	// CraftRail GitHub Action sets (ADR-020). Every other run is advisory.
+	// CraftRail GitHub Action sets (ADR-020). Every other run is advisory,
+	// and counts only reports with a run record at HEAD (ADR-028).
 	CI bool
 }
 
@@ -253,12 +254,29 @@ func Run(opts Options) (Report, error) {
 		r.Warnings = append(r.Warnings, fmt.Sprintf("not adopted, so not judged: %s", strings.Join(notAdopted, ", ")))
 	}
 
-	observations, err := evidence.ReadReports(opts.JUnit)
+	reports, err := evidence.ReadReports(opts.JUnit)
 	if err != nil {
 		return r, err
 	}
 	if r.Dirty && len(opts.JUnit) > 0 {
 		r.Warnings = append(r.Warnings, "tracked files differ from HEAD, so the reports are not tied to a commit and count as stale; commit or stash the changes and rerun the tests")
+	}
+	var results []verdict.Result
+	fresh, err := freshReports(opts, reports, commit)
+	if err != nil {
+		return r, err
+	}
+	warned := map[string]bool{}
+	for i, report := range reports {
+		if fresh[i] {
+			results = append(results, evidence.Stamp(report.Observations, commit)...)
+			continue
+		}
+		results = append(results, evidence.Stamp(report.Observations, "")...)
+		if !r.Dirty && !warned[report.Path] {
+			warned[report.Path] = true
+			r.Warnings = append(r.Warnings, fmt.Sprintf("%s: no record that these tests ran at HEAD, so the results count as stale; rerun them with: craftrail run --junit REPORT -- COMMAND", report.Path))
+		}
 	}
 
 	var proposedLinks, proposedWaivers map[string]map[int]bool
@@ -289,7 +307,6 @@ func Run(opts Options) (Report, error) {
 			waivers = append(waivers, verdict.Waiver{Criterion: f.ID + ":" + w.Criterion, Approver: w.Approver, Reason: w.Reason, Scope: w.Scope, Proposed: proposedWaivers[f.ID][i]})
 		}
 	}
-	results := evidence.Stamp(observations, commit)
 	if r.Criteria, err = verdict.Compute(criteria, links, waivers, results, head); err != nil {
 		return r, err
 	}
@@ -305,4 +322,27 @@ func Run(opts Options) (Report, error) {
 		return r, err
 	}
 	return r, nil
+}
+
+// freshReports says which reports may be stamped with commit, the commit
+// observed now; an empty one means a dirty tree, where none may. In CI the
+// workflow produces the reports for the commit in the same run, so all may.
+// Anywhere else a report may be left over from an earlier commit, so it needs
+// a run record at this one (ADR-028).
+func freshReports(opts Options, reports []evidence.Report, commit string) ([]bool, error) {
+	fresh := make([]bool, len(reports))
+	if commit == "" {
+		return fresh, nil
+	}
+	if opts.CI {
+		for i := range fresh {
+			fresh[i] = true
+		}
+		return fresh, nil
+	}
+	hashes := make([]string, len(reports))
+	for i, report := range reports {
+		hashes[i] = report.Hash
+	}
+	return evidence.Recorded(opts.Repo, commit, hashes)
 }

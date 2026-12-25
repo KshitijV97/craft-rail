@@ -8,9 +8,9 @@ CraftRail is a deterministic verification gate for AI coding agents: a single Go
 
 ## Rules that protect the product
 
-- **Determinism.** The verdict must depend only on the repository at a commit and the evidence files given to it. No network access, clocks, randomness or environment-dependent behaviour in the verdict path. Two runs on the same inputs produce byte-identical output.
+- **Determinism.** The verdict must depend only on the repository at a commit and the evidence given to it: the report files and, outside CI, the run records `craftrail run` left in the git directory (ADR-028). No network access, clocks, randomness or environment-dependent behaviour in the verdict path. Two runs on the same inputs produce byte-identical output.
 - **Standard library only in the core.** The single allowed dependency is one pinned YAML library, isolated in a format package the verdict core never imports (ADR-016, ADR-017). Ask before adding any other dependency.
-- **Nothing is trusted from the agent.** Status is computed, never stored (ADR-003). Commit and environment come from git and the run, never from a report file (ADR-008). Local verdicts are advisory (ADR-020).
+- **Nothing is trusted from the agent.** Status is computed, never stored (ADR-003). Only `craftrail run` starts a command it is given; `status` never does (ADR-028). Commit and environment come from git and the run, never from a report file (ADR-008). Local verdicts are advisory (ADR-020).
 - **Accepted ADRs are historical records.** Never edit an accepted decision to match the code. Propose a new ADR that supersedes or amends it, and add a forward note to the old one.
 - **The JSON output and exit codes are a contract** (ADR-013). Changing them needs a version bump and a changelog entry.
 

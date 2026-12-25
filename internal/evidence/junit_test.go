@@ -71,9 +71,13 @@ func TestBareTestsuiteRoot(t *testing.T) {
 
 // Every run is kept; deciding between runs is the verdict rules' job.
 func TestMultipleFilesKeepGivenOrderAndDuplicateRuns(t *testing.T) {
-	obs, err := ReadReports([]string{fixture("second_run.xml"), fixture("pytest_real.xml")})
+	reports, err := ReadReports([]string{fixture("second_run.xml"), fixture("pytest_real.xml")})
 	if err != nil {
 		t.Fatal(err)
+	}
+	var obs []Observation
+	for _, r := range reports {
+		obs = append(obs, r.Observations...)
 	}
 	check := cli + "::test_version_flag_prints_package_version"
 	if want := (Observation{check, verdict.Failed}); obs[0] != want {
@@ -91,8 +95,8 @@ func TestMultipleFilesKeepGivenOrderAndDuplicateRuns(t *testing.T) {
 }
 
 func TestNoFilesGivesNoObservations(t *testing.T) {
-	if obs, err := ReadReports(nil); err != nil || len(obs) != 0 {
-		t.Errorf("ReadReports(nil) = %v, %v", obs, err)
+	if reports, err := ReadReports(nil); err != nil || len(reports) != 0 {
+		t.Errorf("ReadReports(nil) = %v, %v", reports, err)
 	}
 }
 

@@ -11,11 +11,13 @@ import (
 	"io"
 	"os"
 	"runtime/debug"
-
+	"slices"
 	"strings"
 
 	"github.com/KshitijV97/craft-rail/internal/featuredir"
+	"github.com/KshitijV97/craft-rail/internal/gitrepo"
 	"github.com/KshitijV97/craft-rail/internal/status"
+	"github.com/KshitijV97/craft-rail/internal/testrun"
 )
 
 // version is set at release time with -ldflags "-X main.version=vX.Y.Z".
@@ -35,6 +37,7 @@ Usage:
 
 Commands:
   status      Compute every acceptance criterion's status at HEAD
+  run         Run your test command and record the commit its reports belong to
   convert     Write a feature folder in another form (markdown, yaml, json)
   version     Print the version
   help        Show this help
@@ -62,6 +65,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return exitOK
 	case "status":
 		return runStatus(args[1:], stdout, stderr)
+	case "run":
+		return runRun(args[1:], stdout, stderr)
 	case "convert":
 		return runConvert(args[1:], stdout, stderr)
 	default:
@@ -159,10 +164,10 @@ const statusUsage = `Usage:
   craftrail status [--junit REPORT]... [--base REF] [--format text|json] [--repo DIR] [--ci]
 
 Reads every feature under DIR/specs, reads the JUnit XML reports given with
---junit, stamps their results with HEAD (or with no commit when tracked files
-differ from HEAD, so they count as stale), and computes each acceptance
-criterion's status. Local runs are advisory: only CI's verdict for a commit
-can satisfy the merge gate.
+--junit, and computes each acceptance criterion's status at HEAD. A report's
+results count only if "craftrail run" recorded that the tests ran at HEAD;
+otherwise, or when tracked files differ from HEAD, they are stale. Local runs
+are advisory: only CI's verdict for a commit can satisfy the merge gate.
 
 With --base, links, waivers and criteria are compared with the base branch
 REF as it was at its merge base with HEAD, read from git. Only links and
@@ -178,7 +183,9 @@ waivers; 3 acceptance changes need a human's review and nothing else is
 left; 0 every criterion is verified or waived. Diagnostics go to standard
 error.
 
---ci labels the verdict as CI's verdict for the commit instead of advisory.
+--ci labels the verdict as CI's verdict for the commit instead of advisory,
+and counts reports without a record from "craftrail run": the workflow must
+produce them in the same run, for the same commit, never from a cache.
 The CraftRail GitHub Action sets it; it is refused unless the environment
 variable CI is "true". The label does not make a run trustworthy: what
 counts is that the merge gate requires the check from CI (ADR-020).
@@ -240,4 +247,81 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 		stdout.Write(report.Text())
 	}
 	return report.ExitCode()
+}
+
+const runUsage = `Usage:
+  craftrail run --junit REPORT [--junit REPORT]... [--repo DIR] -- COMMAND [ARG]...
+
+Runs your own test command and records which commit it tested, so that
+"craftrail status" can tell this report from one left over from an earlier
+commit. COMMAND must write each REPORT as JUnit XML.
+
+Each REPORT is DELETED before COMMAND starts, so an old one can't be recorded
+if COMMAND fails early. A file git tracks or keeps in its own directory, or
+anything that is not a regular file, is refused. COMMAND runs in the current folder without a shell; for a
+pipeline, use a script or: -- sh -c "..."
+
+Reports are recorded only if no tracked file differed from HEAD, and HEAD was
+the same commit, before and after COMMAND. Commit first. Records are kept in
+the git directory, for the current commit only, and are never committed.
+
+Exit code: COMMAND's own, or 128 plus the signal number if a signal ended it.
+2 if COMMAND can't be started, or if it succeeds but a REPORT is missing or
+can't be recorded. Failing tests are recorded too. CraftRail's messages go to
+standard error.
+
+Flags:
+`
+
+// runRun implements "craftrail run" (ADR-028).
+func runRun(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("run", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	var junit paths
+	fs.Var(&junit, "junit", "JUnit XML report the command writes; deleted first; repeat for several")
+	repo := fs.String("repo", ".", "repository the tests belong to")
+	fs.Usage = func() {
+		fmt.Fprint(stderr, runUsage)
+		fs.PrintDefaults()
+	}
+	// The command starts after the first "--", so none of its own flags can
+	// be read as craftrail's.
+	flags, command := args, []string(nil)
+	if i := slices.Index(args, "--"); i >= 0 {
+		flags, command = args[:i], args[i+1:]
+	}
+	if err := fs.Parse(flags); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitInvalidInput
+	}
+	switch {
+	case fs.NArg() != 0:
+		fmt.Fprintf(stderr, "craftrail: unexpected argument %q; put the test command after --\n", fs.Arg(0))
+		return exitInvalidInput
+	case len(command) == 0:
+		fmt.Fprintln(stderr, "craftrail: no test command; give it after --, for example: craftrail run --junit reports/junit.xml -- pytest --junit-xml=reports/junit.xml")
+		return exitInvalidInput
+	case len(junit) == 0:
+		fmt.Fprintln(stderr, "craftrail: name the report the command writes with --junit")
+		return exitInvalidInput
+	}
+	r, err := testrun.Run(testrun.Options{Repo: *repo, Reports: junit, Command: command, Stdin: os.Stdin, Stdout: stdout, Stderr: stderr})
+	if err != nil {
+		return reportError(stderr, err)
+	}
+	if r.Recorded > 0 {
+		fmt.Fprintf(stderr, "craftrail: recorded %d of %d reports at %s\n", r.Recorded, len(junit), gitrepo.Short(r.Commit))
+	}
+	if r.NotRecorded != "" {
+		fmt.Fprintf(stderr, "craftrail: warning: nothing recorded, so craftrail status will count these results as stale: %s\n", r.NotRecorded)
+	}
+	if r.Problem != nil {
+		code := reportError(stderr, r.Problem)
+		if r.CommandCode == 0 {
+			return code
+		}
+	}
+	return r.CommandCode
 }

@@ -67,6 +67,7 @@ func baseRepo(t *testing.T, onMain, onBranch feature.Feature) (repo, report stri
 	commitFeature(t, repo, onBranch, "branch")
 	report = filepath.Join(dir, "junit.xml")
 	write(t, report, demoReport)
+	record(t, repo, report)
 	return repo, report
 }
 
