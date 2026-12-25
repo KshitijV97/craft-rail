@@ -14,9 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &test-steps
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
         with:
@@ -31,6 +31,25 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
       - run: go build -o craftrail-ci ./cmd/craftrail
+
+  # macOS is its own job so that the Intel fallback can depend on it alone.
+  test-macos:
+    name: test (macos-latest)
+    runs-on: macos-latest
+    steps: *test-steps
+
+  # GitHub cancels a job that no hosted runner picks up within about 15
+  # minutes, which happens when arm64 macOS runners are short. Only then do
+  # the same steps run on Intel. A job that ran and failed is "failure", not
+  # "cancelled", so this never hides an arm64 test failure. always() is needed
+  # because a job is otherwise skipped when the one it needs did not succeed.
+  # The cancelled arm64 check stays red: Apple Silicon was not tested.
+  test-macos-intel:
+    name: test (macos-26-intel, fallback)
+    needs: test-macos
+    if: always() && needs.test-macos.result == 'cancelled'
+    runs-on: macos-26-intel
+    steps: *test-steps
 
   release-dry-run:
     runs-on: ubuntu-latest
