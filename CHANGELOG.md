@@ -6,6 +6,7 @@ All notable changes are recorded here. The project follows semantic versioning; 
 
 - ADR-028 amends ADR-008, ADR-020 and ADR-022: `craftrail run` will record which commit the tests ran on, and local reports without a matching record will count as stale. Nothing has changed in the CLI yet.
 - Docs: an adoption guide (`docs/adoption.md`) covering who CraftRail is for, setup in new and existing projects, and what counts as evidence.
+- CI: when GitHub cancels the arm64 macOS test job, usually because no runner was free, the same steps run on an Intel macOS runner.
 
 ## v0.3.0 (2026-12-11): M2, accepted links, waivers and the CI gate
 
