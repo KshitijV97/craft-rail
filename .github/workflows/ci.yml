@@ -51,6 +51,19 @@ jobs:
     runs-on: macos-26-intel
     steps: *test-steps
 
+  # Broken paths, links and diagrams fail; documents left behind by a source
+  # change are only a warning in the log. Runs on every pull request because
+  # a change to any mapped source can leave a document behind.
+  docs-check:
+    name: documentation check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: python3 -m unittest discover -s tools/docs -p 'test_verify_docs.py'
+      - run: scripts/verify-docs.sh
+
   release-dry-run:
     runs-on: ubuntu-latest
     steps:
