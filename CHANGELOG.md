@@ -9,7 +9,7 @@ All notable changes are recorded here. The project follows semantic versioning; 
 - **Breaking for local use:** without `--ci`, `craftrail status` counts a report only if `craftrail run` recorded it at `HEAD`. Any other report is `stale`, so a leftover report from an earlier commit no longer verifies anything (issue 26). Run your tests through `craftrail run`. CI verdicts, exit codes and the `craftrail.status/2` contract are unchanged.
 - M3 slice 1: `craftrail guide` prints the guide for coding agents and `craftrail schema` prints the JSON Schema for feature files, both embedded in the binary. The guide is also a page on the site.
 - Docs: an adoption guide (`docs/adoption.md`) covering who CraftRail is for, setup in new and existing projects, and what counts as evidence.
-- CI: when GitHub cancels the arm64 macOS test job, usually because no runner was free, the same steps run on an Intel macOS runner.
+- CI: when no runner ever takes the arm64 macOS test job, the same steps run on an Intel macOS runner. The first version of this fallback checked for a `cancelled` result and never ran; it now checks a job output that only a runner can set.
 
 ## v0.3.0 (2026-12-11): M2, accepted links, waivers and the CI gate
 
