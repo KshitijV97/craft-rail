@@ -11,6 +11,7 @@ strict = true
 nav = [
   { "Home" = "index.md" },
   { "Adoption guide" = "adoption.md" },
+  { "Agent guide" = "guide.md" },
   { "User journeys" = "user-journeys.md" },
   { "Reference" = [
     { "How it behaves" = "functional.md" },

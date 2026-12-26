@@ -50,6 +50,28 @@ func TestRun(t *testing.T) {
 	}
 }
 
+// guide and schema print the repository's own files, byte for byte.
+func TestEmbeddedDocuments(t *testing.T) {
+	for name, path := range map[string]string{"guide": "docs/guide.md", "schema": "schema/feature.schema.json"} {
+		want, err := os.ReadFile(filepath.Join("..", "..", filepath.FromSlash(path)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var stdout, stderr bytes.Buffer
+		if code := run([]string{name}, &stdout, &stderr); code != exitOK || stderr.Len() != 0 || !bytes.Equal(stdout.Bytes(), want) {
+			t.Errorf("%s: exit %d, stderr %q, identical to %s: %v", name, code, stderr.String(), path, bytes.Equal(stdout.Bytes(), want))
+		}
+		stdout.Reset()
+		if code := run([]string{name, "extra"}, &stdout, &stderr); code != exitInvalidInput || stdout.Len() != 0 {
+			t.Errorf("%s with an argument: exit %d, stdout %q", name, code, stdout.String())
+		}
+		stderr.Reset()
+		if code := run([]string{name, "-h"}, &stdout, &stderr); code != exitOK || !strings.Contains(stderr.String(), "Usage:") {
+			t.Errorf("%s -h: exit %d, stderr %q", name, code, stderr.String())
+		}
+	}
+}
+
 func TestResolveVersionPrefersStampedVersion(t *testing.T) {
 	old := version
 	t.Cleanup(func() { version = old })

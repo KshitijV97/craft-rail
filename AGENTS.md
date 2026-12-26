@@ -50,6 +50,7 @@ This applies to every agent and tool, whichever one you are.
 - `tools/`: CI and documentation helpers (`tools/gojunit` turns `go test -json` into JUnit), not part of the binary. `tools/docs/verify_docs.py` is the check behind `scripts/verify-docs.sh`.
 - `.githooks/`: the pre-commit hook; turn it on with `git config core.hooksPath .githooks`.
 - `docs/MANIFEST.md`: which document covers what, and the source files that govern it.
+- `docs/guide.md`: the guide for coding agents, embedded by `guide.go` and printed by `craftrail guide`. A new status, reason code, level or exit code must be added there; a test checks it. Don't name ADRs in it, because the site rewrites their numbers.
 - `docs/adr/`: decisions. `docs/roadmap.md`: milestones.
 
 ## Issues

@@ -1,6 +1,6 @@
 # How it behaves
 
-The exact rules CraftRail follows, without the code. What to do about each reason code is in the [adoption guide](adoption.md#work-with-coding-agents). The terms are defined in the [glossary](https://github.com/KshitijV97/craft-rail/blob/main/GLOSSARY.md).
+The exact rules CraftRail follows, without the code. What to do about each reason code is in the [guide for coding agents](guide.md#reason-codes). The terms are defined in the [glossary](https://github.com/KshitijV97/craft-rail/blob/main/GLOSSARY.md).
 
 ## What it does today
 
@@ -9,6 +9,7 @@ The exact rules CraftRail follows, without the code. What to do about each reaso
 | `craftrail status` | Computes every criterion's status at `HEAD` | No |
 | `craftrail run` | Runs your test command and records the commit it tested. Newer than v0.3.0 | Deletes and re-creates the named reports; writes records in the git directory |
 | `craftrail convert` | Writes a feature in another form | Only with `--out`, and never over an existing feature file |
+| `craftrail guide`, `craftrail schema` | Print the agent guide and the feature-file schema for the installed version. Newer than v0.3.0 | No |
 | `craftrail version`, `craftrail help` | Print information | No |
 
 Quality rules, the independent reviewer, artifact checks and importers are planned; see the [roadmap](roadmap.md).

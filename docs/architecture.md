@@ -30,6 +30,7 @@ flowchart TD
     CLI --> TestRun[internal/testrun]
     CLI --> FeatureDir[internal/featuredir]
     CLI --> GitRepo[internal/gitrepo]
+    CLI --> Embedded[embedded documents<br/>guide.go and schema]
     Status --> Acceptance[internal/acceptance]
     Status --> Evidence[internal/evidence]
     Status --> FeatureDir

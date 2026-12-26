@@ -23,7 +23,8 @@ For people changing CraftRail, or building on its output. The [architecture](arc
 | `internal/feature/yamlform` | The YAML form | `Parse`, `Render` |
 | `internal/featuredir` | Finds a folder's form, loads it from disk or memory, writes it | `Detect`, `Load`, `Render`, `Write` |
 | `internal/gitrepo` | Runs git read-only | `Run`, `Commit`, `MergeBase`, `Files` |
-| `schema` | Embeds the JSON Schema | `Feature` |
+| `schema` | Embeds the JSON Schema, printed by `craftrail schema` | `Feature` |
+| The repository root (`guide.go`) | Embeds `docs/guide.md`, printed by `craftrail guide`. Tests keep it in step with the statuses, reasons, levels and exit codes | `Guide` |
 | `tools/gojunit` | Turns `go test -json` into JUnit for CI. Not in the binary | - |
 
 ## The JSON output

@@ -43,7 +43,7 @@ sequenceDiagram
     A->>H: Done, and this link needs your review
 ```
 
-The agent stops at exit `3`. It can't accept its own link. Today the agent follows instructions in `AGENTS.md`; a Stop hook that enforces this loop is planned for M3.
+The agent stops at exit `3`. It can't accept its own link. The [guide for coding agents](guide.md), which `craftrail guide` prints, gives the full loop. Today the agent follows it because `AGENTS.md` says so; a Stop hook that enforces this loop is planned for M3.
 
 ## A reviewer accepts a link
 

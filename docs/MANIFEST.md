@@ -4,7 +4,7 @@ This file says which document covers what, and which source files govern it. Rea
 
 **Status:** audited at commit `cedb1e8` (25 December 2026). The project owner approved the plan, and the documents were written, on 26 December 2026.
 
-To check the documents against this file, run `scripts/verify-docs.sh`. It reads the coverage matrix, so keep that table's shape: a numbered domain, one document, its state, and its governing sources.
+To check the documents against this file, run `scripts/verify-docs.sh`. It reads the coverage matrix, so keep that table's shape: a numbered domain, one document per row, its state, and its governing sources.
 
 Paths are written as code, relative to the repository root. They aren't links, because the documentation site is built in strict mode and rejects links to files outside `docs/`.
 
@@ -29,6 +29,7 @@ The last column records the outcome of the audit. *C1* to *C7* refer to the [res
 |---|---|---|
 | `docs/index.md` | Site home page: summary, flow diagram, install, where to read next | Extended: links to the new pages |
 | `docs/adoption.md` | Who CraftRail is for, setup in new and existing projects, reason codes, everyday tasks, problems, evidence | Corrected (C1, C5) and extended |
+| `docs/guide.md` | The loop, statuses, reason codes and file forms for coding agents. `craftrail guide` prints it | Added by the project after the audit; corrected (C1) |
 | `docs/roadmap.md` | Milestones M0 to M8, scope, exit criteria, settled questions | Extended: known gaps and technical debt |
 | `docs/plans/m1.md` | M1 slices and detailed design decisions | Kept: record of finished work |
 | `docs/plans/m2.md` | M2 slices, results and design decisions | Notes added (C4, C7) |
@@ -92,6 +93,7 @@ If a governing source changes, review its document in the same pull request. Go 
 | 3. Functional (`functional`) | `docs/functional.md` | written | `internal/verdict/`, `internal/acceptance/`, `internal/status/`, `specs/` |
 | 4. User journeys (`user-journeys`) | `docs/user-journeys.md` | written | `cmd/craftrail/main.go`, `internal/status/render.go`, `scripts/action/gate.sh`, `action.yml` |
 | 5. User guide (`user-guide`) | `docs/adoption.md` | extended | `cmd/craftrail/main.go`, `internal/feature/`, `internal/featuredir/`, `action.yml` |
+| 5. User guide, for agents (`user-guide`) | `docs/guide.md` | corrected | `guide.go`, `cmd/craftrail/main.go`, `internal/verdict/model.go`, `internal/feature/`, `schema/feature.schema.json` |
 | 6. Decisions (`decisions`) | `docs/adr/README.md` | extended | `docs/adr/`, `docs/plans/` |
 | 7. Operations (`runbook`) | `docs/runbook.md` | written | `.github/workflows/`, `scripts/`, `ops/`, `tools/docs/`, `zensical.toml`, `requirements-docs.txt` |
 | 8. Roadmap (`roadmap`) | `docs/roadmap.md` | extended | `docs/plans/` |

@@ -43,6 +43,7 @@ craftrail --version
 ## Read next
 
 - [Who CraftRail is for, and how to adopt it](adoption.md): whether it fits, and setup in new and existing projects.
+- [Guide for coding agents](guide.md): the loop, every status and reason code, and the feature-file forms. `craftrail guide` prints the same text for your version.
 - [User journeys](user-journeys.md): what each person or agent does, step by step.
 - [How it behaves](functional.md): the rules behind every status and exit code.
 - [Architecture](architecture.md) and [technical reference](technical.md): how it is built, and the JSON output.
