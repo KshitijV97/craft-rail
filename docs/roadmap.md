@@ -23,3 +23,18 @@ Settled in the [M2 plan](plans/m2.md): the GitHub Action lives at this repositor
 Settled in the [M3 plan](plans/m3.md): the MCP server uses the standard library, and the Homebrew tap is deferred to M8.
 
 Settled on 24 December 2026 by [ADR-028](adr/ADR-028-local-evidence-counts-only-with-a-record-of-its-run.md): a leftover local report must not count as fresh evidence. `craftrail run` is built as the first slice of M3.
+
+## Known gaps and technical debt
+
+Found by comparing the documentation with the code on 25 December 2026. None is scheduled unless a milestone is named.
+
+| Gap | Evidence | Next step |
+|---|---|---|
+| Evidence records a commit but no environment, though ADR-008 says both | `verdict.Result` and the JSON output have no environment field | [NEEDS HUMAN INPUT: should CraftRail record the environment, or should a new decision drop it from ADR-008?] |
+| Only M1 has acceptance criteria. M2's acceptance rules and `craftrail run` are tested but not gated by CraftRail itself | `specs/` holds one feature | [NEEDS HUMAN INPUT: should M2 and M3 behaviour get their own feature files, and in which milestone?] |
+| Required artifacts are read but not checked | `craftrail status` warns about each criterion that lists them | M6 |
+| `unverifiable`, `artifact-missing` and `quality-error` are in the glossary but never produced | `internal/verdict/model.go` has no constant for them | M4 and M6 |
+| The JSON Schema is still labelled a draft, although M1 has shipped | The description in `schema/feature.schema.json` | Decide whether to drop the label |
+| The schema doesn't say that an `integration` link needs dependencies | The rule is only in `internal/feature` | Add it to the schema |
+| The Intel macOS fallback doesn't start when no arm64 runner is found | Skipped in two CI runs on 25 December 2026 | Fix the condition in `.github/workflows/ci.yml` |
+| Go code is checked by `gofmt` and `go vet` only, and shell scripts by nothing | `golangci-lint` with default settings reports 18 findings, 17 of them unchecked errors | Choose a linter configuration, then fix or accept the findings |

@@ -11,6 +11,14 @@ strict = true
 nav = [
   { "Home" = "index.md" },
   { "Adoption guide" = "adoption.md" },
+  { "User journeys" = "user-journeys.md" },
+  { "Reference" = [
+    { "How it behaves" = "functional.md" },
+    { "Architecture" = "architecture.md" },
+    { "Technical reference" = "technical.md" },
+    { "Runbook" = "runbook.md" },
+    { "Documentation manifest" = "MANIFEST.md" },
+  ] },
   { "Roadmap" = [
     "roadmap.md",
     { "M1 plan" = "plans/m1.md" },

@@ -43,6 +43,10 @@ craftrail --version
 ## Read next
 
 - [Who CraftRail is for, and how to adopt it](adoption.md): whether it fits, and setup in new and existing projects.
+- [User journeys](user-journeys.md): what each person or agent does, step by step.
+- [How it behaves](functional.md): the rules behind every status and exit code.
+- [Architecture](architecture.md) and [technical reference](technical.md): how it is built, and the JSON output.
+- [Runbook](runbook.md): CI, releases and common problems.
 - [Roadmap](roadmap.md): milestones M0 to M8 and what each must prove.
 - [Decisions](adr/README.md): the architecture decision records. Start with [ADR-002](adr/ADR-002-evidence-gated-acceptance-is-the-core.md) and [ADR-025](adr/ADR-025-craftrail-restarts-as-a-fresh-repository.md).
 - [Glossary](https://github.com/KshitijV97/craft-rail/blob/main/GLOSSARY.md): CraftRail's vocabulary.

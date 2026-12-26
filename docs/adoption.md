@@ -8,7 +8,7 @@ You write down what a change must achieve as **acceptance criteria**, and link e
 
 A green test run says the tests that exist passed. CraftRail also shows which criteria have no test, which have only a test of the wrong kind, and which depend on a link nobody has approved.
 
-CraftRail doesn't run your app or your tests, write specifications, or ask a model for an opinion.
+CraftRail doesn't run your app or your tests, write specifications, or ask a model for an opinion. After v0.3.0, `craftrail run` starts the one test command you give it, so it can record which commit was tested; `craftrail status` still runs nothing.
 
 ## Who it is for
 
@@ -97,7 +97,7 @@ Link each criterion to its checks in `specs/001-account-recovery/verification.md
 
 - A **check** is named `<classname>::<name>`, exactly as those two attributes appear on the `testcase` element in the JUnit report. Run the tests once and copy the names from the report.
 - If a criterion has several links, all of their checks must pass.
-- **Dependencies** says what the check runs against, such as a real database or a simulated mail provider. Use `-` for none.
+- **Dependencies** says what the check runs against, such as a real database or a simulated mail provider. An `integration` link must say this, or the file is rejected with exit `2`. At any other level, use `-` for none.
 - A **waiver** records that a named person accepts a criterion going unproven. It doesn't hide a failure: if a linked check fails, the criterion is still `failing`.
 
 An agent can draft all of this. Its links and waivers only count in the merge gate once a person has accepted them.
@@ -238,6 +238,38 @@ Any agent that can run a command can use CraftRail. Until the ready-made instruc
 
 The exit code sums up the run: `0` everything is verified or waived, `1` work is left, `2` the input is invalid, `3` only a person's review is left.
 
+## Everyday tasks
+
+**Feed another program.** `--format json` prints the versioned `craftrail.status/2` output. Read it instead of the text, which can change. The [technical reference](technical.md#the-json-output) lists every field.
+
+**Change a feature's form.** YAML and JSON go to standard output unless you give a folder. Markdown always needs one:
+
+```bash
+craftrail convert --to yaml specs/001-account-recovery
+```
+
+```bash
+craftrail convert --to markdown --out converted/001-account-recovery specs/001-account-recovery
+```
+
+`convert` never overwrites a feature file, and it carries over only criteria, links and waivers, not other prose. A feature that lists required artifacts can't be written as Markdown yet.
+
+**Judge a repository from elsewhere.** `--repo DIR` names the repository root. Report paths stay relative to your current folder.
+
+### When something goes wrong
+
+Exit `2` means CraftRail couldn't judge anything. The message goes to standard error and names the file, with a line number for feature files.
+
+| Message contains | Cause | Fix |
+|---|---|---|
+| `an integration link needs dependencies` | An `integration` link has `-` or nothing under Dependencies | Say what is real and what is simulated |
+| `a feature uses exactly one form` | One folder holds feature files in more than one form | Keep one form |
+| `does not match its folder name` | The `id` in a YAML or JSON file differs from its folder | Make them the same |
+| `no commit named` | The `--base` branch hasn't been fetched | Run the `git fetch` it suggests |
+| `no common ancestor in this shallow clone` | The clone lacks the history back to where the branch started | Fetch the full history |
+| `report declares a DTD or entity` | The JUnit file has a `DOCTYPE` or entity declaration | Turn that off in the test runner |
+| `--ci is for CI runs` | `--ci` was used without `CI=true` | Leave `--ci` out on your own machine |
+
 ## What counts as evidence
 
 CraftRail isn't limited to one kind of test. JUnit XML is a report format, and unit, integration, contract, architecture and end-to-end tests can all produce it.
@@ -271,6 +303,8 @@ The two fit together: a law can be strong evidence for a criterion about behavio
 
 ## Read next
 
+- [User journeys](user-journeys.md): the same steps as diagrams, from first setup to merge.
+- [How it behaves](functional.md): the exact rules behind each status and exit code.
 - [Roadmap](roadmap.md): what is planned, and in what order.
 - [ADR-002](adr/ADR-002-evidence-gated-acceptance-is-the-core.md), [ADR-006](adr/ADR-006-acceptance-is-recorded-on-the-protected-branch.md) and [ADR-020](adr/ADR-020-ci-computes-the-authoritative-verdict.md): why evidence, human acceptance and CI decide.
 - [Glossary](https://github.com/KshitijV97/craft-rail/blob/main/GLOSSARY.md): the exact meaning of each term.

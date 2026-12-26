@@ -8,6 +8,8 @@ All notable changes are recorded here. The project follows semantic versioning; 
 - M3 slice 0: `craftrail run --junit REPORT -- COMMAND` runs your test command and records the commit its reports belong to. It deletes the named reports first, refuses to delete tracked files, and exits with the command's own code.
 - **Breaking for local use:** without `--ci`, `craftrail status` counts a report only if `craftrail run` recorded it at `HEAD`. Any other report is `stale`, so a leftover report from an earlier commit no longer verifies anything (issue 26). Run your tests through `craftrail run`. CI verdicts, exit codes and the `craftrail.status/2` contract are unchanged.
 - Docs: an adoption guide (`docs/adoption.md`) covering who CraftRail is for, setup in new and existing projects, and what counts as evidence.
+- Docs: architecture, technical, functional, user-journey and runbook pages, and a manifest (`docs/MANIFEST.md`) mapping each document to the source files behind it. The adoption guide now says that an `integration` link must give its dependencies, and the glossary's statuses match the rules for links below the required level.
+- `scripts/verify-docs.sh` checks manifest paths, links and Mermaid diagrams, lists open questions, and warns when a document falls behind its sources. CI runs it, and a pre-commit hook in `.githooks/` runs it with `gofmt` and `go vet`.
 - CI: when GitHub cancels the arm64 macOS test job, usually because no runner was free, the same steps run on an Intel macOS runner.
 
 ## v0.3.0 (2026-12-11): M2, accepted links, waivers and the CI gate
