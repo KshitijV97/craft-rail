@@ -1,0 +1,53 @@
+# Temporary: checks when a job output is set. Removed in the next commit.
+name: probe
+on:
+  push:
+    branches: [kshitijv/blissful-volta-fdsqrf]
+permissions:
+  contents: read
+jobs:
+  fails:
+    runs-on: ubuntu-latest
+    outputs:
+      runner: ${{ runner.os }}
+    steps:
+      - run: exit 1
+  times-out:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    outputs:
+      runner: ${{ runner.os }}
+    steps:
+      - run: sleep 300
+  never-starts:
+    runs-on: no-such-runner-label
+    outputs:
+      runner: ${{ runner.os }}
+    steps:
+      - run: exit 1
+  fallback-fails:
+    needs: fails
+    if: always() && needs.fails.outputs.runner == ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ran
+  fallback-times-out:
+    needs: times-out
+    if: always() && needs.times-out.outputs.runner == ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ran
+  fallback-never-starts:
+    needs: never-starts
+    if: always() && needs.never-starts.outputs.runner == ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ran
+  report:
+    needs: [fails, times-out]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS"
