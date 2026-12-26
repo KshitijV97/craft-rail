@@ -36,5 +36,4 @@ Found by comparing the documentation with the code on 25 December 2026. None is 
 | `unverifiable`, `artifact-missing` and `quality-error` are in the glossary but never produced | `internal/verdict/model.go` has no constant for them | M4 and M6 |
 | The JSON Schema is still labelled a draft, although M1 has shipped | The description in `schema/feature.schema.json` | Decide whether to drop the label |
 | The schema doesn't say that an `integration` link needs dependencies | The rule is only in `internal/feature` | Add it to the schema |
-| The Intel macOS fallback doesn't start when no arm64 runner is found | Skipped in two CI runs on 25 December 2026 | Fix the condition in `.github/workflows/ci.yml` |
 | Go code is checked by `gofmt` and `go vet` only, and shell scripts by nothing | `golangci-lint` with default settings reports 18 findings, 17 of them unchecked errors | Choose a linter configuration, then fix or accept the findings |

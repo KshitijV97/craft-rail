@@ -49,7 +49,7 @@ This repository can go back by pinning the previous version in the `gate` job. O
 |---|---|---|
 | `craftrail gate` fails with exit `3` | The pull request changes a link, a waiver or a criterion's level or artifacts, or removes a criterion | The maintainer reviews the list and, if it is right, overrides the check as an admin |
 | `craftrail gate` fails with exit `1` | A criterion isn't proven. A linked test failed, was renamed or was removed | Read the job summary. Fix the test or code; don't edit the link to turn it green |
-| `test (macos-latest)` is cancelled after about 15 minutes with no steps | GitHub had no arm64 runner | Re-run the failed job later. The Intel fallback was skipped both times this was seen on 25 December 2026 |
+| `test (macos-latest)` is cancelled after about 15 minutes with no steps | GitHub had no arm64 runner | Look at `test (macos-26-intel, fallback)`, which then runs the same steps on Intel. The arm64 check stays red, so re-run it when runners are free |
 | `docs` build says "page does not exist" | A page links to a file outside `docs/` | Use the file's full GitHub URL |
 | `docs` page is missing from the menu | It isn't in `nav` | Add it to `zensical.toml` |
 | `documentation check` fails | A broken path, link or diagram | Run `scripts/verify-docs.sh` and fix what it lists |

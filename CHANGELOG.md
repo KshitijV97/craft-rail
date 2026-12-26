@@ -11,7 +11,7 @@ All notable changes are recorded here. The project follows semantic versioning; 
 - Docs: an adoption guide (`docs/adoption.md`) covering who CraftRail is for, setup in new and existing projects, and what counts as evidence.
 - Docs: architecture, technical, functional, user-journey and runbook pages, and a manifest (`docs/MANIFEST.md`) mapping each document to the source files behind it. The adoption guide and the agent guide now say that an `integration` link must give its dependencies, and the glossary's statuses match the rules for links below the required level.
 - `scripts/verify-docs.sh` checks manifest paths, links and Mermaid diagrams, lists open questions, and warns when a document falls behind its sources. CI runs it, and a pre-commit hook in `.githooks/` runs it with `gofmt` and `go vet`.
-- CI: when GitHub cancels the arm64 macOS test job, usually because no runner was free, the same steps run on an Intel macOS runner.
+- CI: when the arm64 macOS test job never starts, usually because no runner was free, the same steps run on an Intel macOS runner. The first version of this fallback was skipped when it was needed.
 
 ## v0.3.0 (2026-12-11): M2, accepted links, waivers and the CI gate
 

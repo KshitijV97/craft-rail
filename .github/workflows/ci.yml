@@ -17,6 +17,12 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps: &test-steps
+      # Read by test-macos-intel, to tell a job that ran from one that no
+      # runner picked up. Keep it first.
+      - name: Record that the job started
+        id: runner
+        shell: bash
+        run: echo "started=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
         with:
@@ -36,18 +42,22 @@ jobs:
   test-macos:
     name: test (macos-latest)
     runs-on: macos-latest
+    outputs:
+      started: ${{ steps.runner.outputs.started }}
     steps: *test-steps
 
-  # GitHub cancels a job that no hosted runner picks up within about 15
+  # GitHub gives up on a job that no hosted runner picks up within about 15
   # minutes, which happens when arm64 macOS runners are short. Only then do
-  # the same steps run on Intel. A job that ran and failed is "failure", not
-  # "cancelled", so this never hides an arm64 test failure. always() is needed
-  # because a job is otherwise skipped when the one it needs did not succeed.
-  # The cancelled arm64 check stays red: Apple Silicon was not tested.
+  # the same steps run on Intel. The test is whether the arm64 job started, not
+  # its result: GitHub shows such a job as cancelled, but comparing the result
+  # with 'cancelled' skipped this job when it was needed. An arm64 job that ran
+  # and failed did start, so a test failure never triggers the fallback.
+  # always() is needed because a job is otherwise skipped when the one it needs
+  # did not succeed. The arm64 check stays red: Apple Silicon was not tested.
   test-macos-intel:
     name: test (macos-26-intel, fallback)
     needs: test-macos
-    if: always() && needs.test-macos.result == 'cancelled'
+    if: always() && needs.test-macos.outputs.started != 'true'
     runs-on: macos-26-intel
     steps: *test-steps
 
