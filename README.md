@@ -166,7 +166,7 @@ python3 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.tx
 
 Pages and navigation are listed in `zensical.toml`; a new page in `docs/` must be added to its `nav`. The site shows decisions by title rather than ADR number, through a small Markdown extension in `tools/docs/`; the Markdown files themselves keep their numbers. The `docs` workflow publishes `main` to GitHub Pages.
 
-Contributors and coding agents: read [AGENTS.md](AGENTS.md) first.
+Contributors and coding agents: project conventions are maintained in the private project knowledge vault (loaded automatically by agent session hooks).
 
 ## History
 
