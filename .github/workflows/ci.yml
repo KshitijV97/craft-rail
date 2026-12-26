@@ -36,18 +36,23 @@ jobs:
   test-macos:
     name: test (macos-latest)
     runs-on: macos-latest
+    outputs:
+      runner: ${{ runner.os }} # empty when no runner ever took the job
     steps: *test-steps
 
-  # GitHub cancels a job that no hosted runner picks up within about 15
+  # GitHub gives up on a job that no hosted runner picks up within about 15
   # minutes, which happens when arm64 macOS runners are short. Only then do
-  # the same steps run on Intel. A job that ran and failed is "failure", not
-  # "cancelled", so this never hides an arm64 test failure. always() is needed
-  # because a job is otherwise skipped when the one it needs did not succeed.
-  # The cancelled arm64 check stays red: Apple Silicon was not tested.
+  # the same steps run on Intel. The condition tests test-macos's runner
+  # output, not its result: the API shows such a job as "cancelled", but
+  # needs.test-macos.result is not "cancelled" (runs 51839833237, 51840316772).
+  # The runner sets the output when the job ends, even if a step failed or the
+  # job timed out, so an arm64 test failure doesn't start the fallback. always()
+  # is needed because a job is otherwise skipped when the one it needs did not
+  # succeed. The arm64 check stays red: Apple Silicon was not tested.
   test-macos-intel:
     name: test (macos-26-intel, fallback)
     needs: test-macos
-    if: always() && needs.test-macos.result == 'cancelled'
+    if: always() && needs.test-macos.outputs.runner == ''
     runs-on: macos-26-intel
     steps: *test-steps
 

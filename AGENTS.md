@@ -34,7 +34,7 @@ CraftRail is a deterministic verification gate for AI coding agents: a single Go
 - `examples/`: example feature files used by tests and docs.
 - `specs/`: this repository's own feature files. CI checks them with `craftrail status`; when a change adds or alters behaviour covered by a criterion, keep its links accurate. Never edit a link or waiver to make a verdict pass.
 - `main` is protected: merging needs a pull request and a passing `craftrail gate` check, which runs the released action pinned in `.github/workflows/ci.yml`. A pull request that adds, changes or removes a link or waiver, or removes or re-levels a criterion, fails that check with exit 3 until the maintainer accepts it by overriding as an admin. Say so in the pull request; don't try to get around it.
-- CI tests macOS on arm64 (`macos-latest`). If GitHub cancels that job, usually because no runner was free, `test (macos-26-intel, fallback)` runs the same steps on Intel. The arm64 check stays red; a passing fallback shows macOS works on Intel only, so re-run the arm64 job when runners are free.
+- CI tests macOS on arm64 (`macos-latest`). If no runner ever takes that job, `test (macos-26-intel, fallback)` runs the same steps on Intel. The arm64 check stays red; a passing fallback shows macOS works on Intel only, so re-run the arm64 job when runners are free.
 - `tools/`: CI and documentation helpers (`tools/gojunit` turns `go test -json` into JUnit), not part of the binary.
 - `docs/adr/`: decisions. `docs/roadmap.md`: milestones.
 
