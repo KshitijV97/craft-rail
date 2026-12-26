@@ -14,10 +14,12 @@ import (
 	"slices"
 	"strings"
 
+	craftrail "github.com/KshitijV97/craft-rail"
 	"github.com/KshitijV97/craft-rail/internal/featuredir"
 	"github.com/KshitijV97/craft-rail/internal/gitrepo"
 	"github.com/KshitijV97/craft-rail/internal/status"
 	"github.com/KshitijV97/craft-rail/internal/testrun"
+	"github.com/KshitijV97/craft-rail/schema"
 )
 
 // version is set at release time with -ldflags "-X main.version=vX.Y.Z".
@@ -39,6 +41,8 @@ Commands:
   status      Compute every acceptance criterion's status at HEAD
   run         Run your test command and record the commit its reports belong to
   convert     Write a feature folder in another form (markdown, yaml, json)
+  guide       Print the guide for coding agents, for this version
+  schema      Print the JSON Schema for feature files
   version     Print the version
   help        Show this help
 
@@ -67,6 +71,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runStatus(args[1:], stdout, stderr)
 	case "run":
 		return runRun(args[1:], stdout, stderr)
+	case "guide":
+		return runPrint("guide", "Prints the guide for coding agents: the loop, every status and reason code,\nthe feature-file forms, and what only a human may do.", craftrail.Guide, args[1:], stdout, stderr)
+	case "schema":
+		return runPrint("schema", "Prints the JSON Schema for feature.yaml and feature.json.", schema.Feature, args[1:], stdout, stderr)
 	case "convert":
 		return runConvert(args[1:], stdout, stderr)
 	default:
@@ -87,6 +95,28 @@ func resolveVersion() string {
 		}
 	}
 	return "dev"
+}
+
+// runPrint implements the commands that print a document embedded in the
+// binary, byte for byte.
+func runPrint(name, about string, doc []byte, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() { fmt.Fprintf(stderr, "Usage:\n  craftrail %s\n\n%s\n", name, about) }
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitInvalidInput
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintf(stderr, "craftrail: %s takes no arguments, got %q\n", name, fs.Arg(0))
+		return exitInvalidInput
+	}
+	if _, err := stdout.Write(doc); err != nil {
+		return reportError(stderr, err)
+	}
+	return exitOK
 }
 
 const convertUsage = `Usage:

@@ -7,6 +7,7 @@ All notable changes are recorded here. The project follows semantic versioning; 
 - ADR-028 amends ADR-008, ADR-020 and ADR-022: `craftrail run` will record which commit the tests ran on, and local reports without a matching record will count as stale.
 - M3 slice 0: `craftrail run --junit REPORT -- COMMAND` runs your test command and records the commit its reports belong to. It deletes the named reports first, refuses to delete tracked files, and exits with the command's own code.
 - **Breaking for local use:** without `--ci`, `craftrail status` counts a report only if `craftrail run` recorded it at `HEAD`. Any other report is `stale`, so a leftover report from an earlier commit no longer verifies anything (issue 26). Run your tests through `craftrail run`. CI verdicts, exit codes and the `craftrail.status/2` contract are unchanged.
+- M3 slice 1: `craftrail guide` prints the guide for coding agents and `craftrail schema` prints the JSON Schema for feature files, both embedded in the binary. The guide is also a page on the site.
 - Docs: an adoption guide (`docs/adoption.md`) covering who CraftRail is for, setup in new and existing projects, and what counts as evidence.
 - CI: when GitHub cancels the arm64 macOS test job, usually because no runner was free, the same steps run on an Intel macOS runner.
 

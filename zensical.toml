@@ -11,6 +11,7 @@ strict = true
 nav = [
   { "Home" = "index.md" },
   { "Adoption guide" = "adoption.md" },
+  { "Agent guide" = "guide.md" },
   { "Roadmap" = [
     "roadmap.md",
     { "M1 plan" = "plans/m1.md" },

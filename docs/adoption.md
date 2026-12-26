@@ -213,7 +213,7 @@ The gate judges **every** criterion under `specs/` on every pull request, not on
 
 ## Work with coding agents
 
-Any agent that can run a command can use CraftRail. Until the ready-made instructions arrive (M3), add something like this to your `AGENTS.md`:
+Any agent that can run a command can use CraftRail. After v0.3.0, `craftrail guide` prints a full [guide for agents](guide.md). With v0.3.0, or until the ready-made `AGENTS.md` section arrives (M3), add something like this to your `AGENTS.md`:
 
 ```markdown
 ## Acceptance criteria
