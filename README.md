@@ -29,7 +29,7 @@ CraftRail works alongside agent workflow tools such as Spec Kit, OpenSpec, Compo
 
 ## Who it helps
 
-To decide whether CraftRail fits and set it up in a new or existing project, read the [adoption guide](docs/adoption.md).
+To decide whether CraftRail fits and set it up in a new or existing project, read the [adoption guide](docs/adoption.md). The [user journeys](docs/user-journeys.md) show the same steps as diagrams.
 
 These are design goals; the milestone that delivers each is in brackets.
 
@@ -133,12 +133,14 @@ schema/           JSON Schema for feature files (draft) and its Go embedding
 examples/         Example feature files
 specs/            This repository's own feature files, checked by craftrail status in CI
 docs/guide.md     The guide for coding agents; guide.go embeds it for craftrail guide
+docs/MANIFEST.md  Which document covers what, and the source files behind it
 docs/adr/         Architecture decisions (start with ADR-002 and ADR-025)
 docs/roadmap.md   Milestones M0 to M8 and their exit criteria
 action.yml        The CraftRail gate as a GitHub Action
-scripts/          Release build script, and the action's install and gate scripts
+scripts/          Release build script, documentation check, and the action's install and gate scripts
+.githooks/        Pre-commit hook
 ops/              Redirect for the archived docs site on Vercel
-tools/docs/       Markdown extension for the documentation site
+tools/docs/       Markdown extension for the documentation site, and the documentation check
 tools/gojunit/    Converts go test -json to JUnit for CI
 zensical.toml     Documentation site config and navigation
 GLOSSARY.md       CraftRail's vocabulary
@@ -146,12 +148,24 @@ GLOSSARY.md       CraftRail's vocabulary
 
 ## Develop
 
+Start with the [architecture](docs/architecture.md), the [technical reference](docs/technical.md) and [how it behaves](docs/functional.md). Releases and CI are in the [runbook](docs/runbook.md). [`docs/MANIFEST.md`](docs/MANIFEST.md) lists every document.
+
+Turn on the pre-commit hook once per clone. It runs `gofmt`, `go vet` and the documentation check:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ```bash
 go vet ./...
 ```
 
 ```bash
 go test ./...
+```
+
+```bash
+scripts/verify-docs.sh
 ```
 
 ```bash

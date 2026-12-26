@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Fast checks before each commit. Turn on with:
+#   git config core.hooksPath .githooks
+# The tests are not run here: run go test ./... before a pull request.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+unformatted="$(gofmt -l .)"
+if [[ -n "$unformatted" ]]; then
+  printf 'pre-commit: run gofmt -w on:\n%s\n' "$unformatted" >&2
+  exit 1
+fi
+go vet ./...
+scripts/verify-docs.sh
