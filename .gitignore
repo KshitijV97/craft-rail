@@ -17,8 +17,3 @@
 /site/
 /.venv-docs/
 __pycache__/
-
-# >>> vault-context (private docs live in Obsidian)
-/AGENTS.md
-/CLAUDE.md
-# <<< vault-context
