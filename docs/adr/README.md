@@ -4,6 +4,20 @@ Each record is named `ADR-NNN-short-title.md`. Accepted ADRs are historical reco
 
 ADR-002 to ADR-015 come from the [archived original repository](https://github.com/KshitijV97/craft-rail-framework-archive) and were reconfirmed on 10–11 December 2026. ADR-016 to ADR-025 record the decisions made then; ADR-026 and ADR-027 followed the same day. ADR-028 was accepted on 24 December 2026. ADR-001 (the Studio proposal) is retired.
 
+## How the work was done
+
+Three records together say what was decided, how it was built and what shipped:
+
+| Record | Answers | Changes when |
+|---|---|---|
+| The decisions below | Why CraftRail works as it does, and what was rejected | A decision is made or amended |
+| The milestone plans: [M1](../plans/m1.md), [M2](../plans/m2.md), [M3](../plans/m3.md) | How each milestone was split into pull requests, and the smaller choices made on the way | A slice is planned, finished or changed |
+| The [changelog](https://github.com/KshitijV97/craft-rail/blob/main/CHANGELOG.md) | What each release contains | A change is merged |
+
+Write a new record when a choice changes the product's rules, its contract or its dependencies. A choice that only affects how one milestone is built goes in that milestone's plan.
+
+## Index
+
 | ADR | Decision | Status |
 |---|---|---|
 | [ADR-002](ADR-002-evidence-gated-acceptance-is-the-core.md) | Evidence-gated acceptance is CraftRail's core | accepted; amended by ADR-018, ADR-019 |

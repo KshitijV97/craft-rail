@@ -1,6 +1,6 @@
 # M1: commit-bound verdict core
 
-CraftRail's first milestone: `craftrail status` computes each acceptance criterion's status for the current commit, from feature files and JUnit results, with a versioned JSON contract and exit codes. The scope, slices and decisions are in the [M1 plan](../../docs/plans/m1.md). This feature holds M1's own acceptance criteria, and CI checks them with CraftRail on every pull request. Until M2 makes CI's verdict authoritative, that check is advisory.
+CraftRail's first milestone: `craftrail status` computes each acceptance criterion's status for the current commit, from feature files and JUnit results, with a versioned JSON contract and exit codes. The scope, slices and decisions are in the [M1 plan](../../docs/plans/m1.md). This feature holds M1's own acceptance criteria, and CI checks them with CraftRail on every pull request. Since M2, that check is the required merge gate.
 
 ## Acceptance criteria
 

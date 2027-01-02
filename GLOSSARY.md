@@ -57,13 +57,13 @@ A note `craftrail run` leaves in the git directory that a report, identified by 
 _Avoid_: Verdict (it holds no outcome), stored evidence
 
 **Verification status**:
-The state of an acceptance criterion, computed from its accepted verification links, their evidence, and any waiver. It is never typed in by hand. Its values are:
+The state of an acceptance criterion, computed from its accepted verification links, their evidence, and any waiver. It is never typed in by hand. An accepted link counts only if its level satisfies the criterion's required level; a link that doesn't is ignored, whether its check passes or fails. "Counting link" below means one that counts. The values are:
 
-- **Unlinked**: no accepted verification link and no waiver.
-- **Pending**: accepted links exist, but at least one has no fresh evidence.
-- **Failing**: at least one accepted link's check failed at the current commit. A check that fails on any run is failing, even if a retry passes.
-- **Verified**: every accepted link's check passed at the current commit.
-- **Waived**: a waiver covers the criterion and no accepted link's check is failing. Failing outranks waived.
+- **Unlinked**: no counting link, no proposed link that would count, and no waiver. A criterion whose accepted links are all below its required level is unlinked, with reason `below-level`.
+- **Pending**: counting links exist, but at least one has no fresh evidence; or the only link that would count is still proposed, with reason `link-unaccepted`.
+- **Failing**: at least one counting link's check failed at the current commit. A check that fails on any run is failing, even if a retry passes.
+- **Verified**: every counting link's check passed at the current commit.
+- **Waived**: a waiver covers the criterion and the criterion is neither failing nor verified. Failing outranks waived.
 - **Unverifiable**: the criterion has a quality error that no human has waived, so no evidence can verify it. It outranks every status except failing.
 
 _Avoid_: Test status, done, complete, partially verified, blocked

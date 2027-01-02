@@ -98,7 +98,7 @@ A link says that one check is evidence for one criterion. If a criterion has sev
 
 - **Check** is `<classname>::<name>`, exactly as those attributes appear on the `testcase` element in the JUnit report. Run the tests once and copy it from there.
 - **Level** is the level the check really has, not the one the criterion needs.
-- **Dependencies** says what is real and what is simulated. It is optional.
+- **Dependencies** says what is real and what is simulated. An `integration` link must give it, or the file is invalid. At any other level it is optional.
 
 Only propose a link if the check would fail when the criterion isn't met.
 

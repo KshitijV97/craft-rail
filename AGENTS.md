@@ -23,8 +23,20 @@ CraftRail is a deterministic verification gate for AI coding agents: a single Go
   - `gofmt -l .` (must print nothing)
   - `go vet ./...`
   - `go test ./...`
+  - `./scripts/verify-docs.sh`
 - Report exact commands and outcomes. Never claim a check passed that you did not run.
 - Update `GLOSSARY.md`, the ADR index, `docs/roadmap.md` and `CHANGELOG.md` when a change affects them.
+
+## Documentation & Context Protocol
+
+This applies to every agent and tool, whichever one you are.
+
+1. **Before a change,** read `docs/MANIFEST.md`. Its coverage matrix says which document covers what. Read the ones for the area you are changing.
+2. **After a change,** check the matrix again. If a file you changed is listed as a governing source, update that document in the same pull request, or say in the pull request why it is still accurate. If you add a document, add it to the manifest, and to `nav` in `zensical.toml` if it is in `docs/`.
+3. **Never delete or rewrite what a person wrote** to make it shorter or tidier. Add to it, or correct what is wrong. Accepted ADRs follow the stricter rule above.
+4. **Don't guess.** Base every technical claim on the code, tests, configuration or git history. For anything the repository can't tell you, write `[NEEDS HUMAN INPUT: <specific question>]`.
+5. **Draw diagrams in Mermaid.**
+6. **Before finishing,** run `./scripts/verify-docs.sh`. Fix every error, and deal with every warning as in step 2.
 
 ## Layout
 
@@ -35,7 +47,9 @@ CraftRail is a deterministic verification gate for AI coding agents: a single Go
 - `specs/`: this repository's own feature files. CI checks them with `craftrail status`; when a change adds or alters behaviour covered by a criterion, keep its links accurate. Never edit a link or waiver to make a verdict pass.
 - `main` is protected: merging needs a pull request and a passing `craftrail gate` check, which runs the released action pinned in `.github/workflows/ci.yml`. A pull request that adds, changes or removes a link or waiver, or removes or re-levels a criterion, fails that check with exit 3 until the maintainer accepts it by overriding as an admin. Say so in the pull request; don't try to get around it.
 - CI tests macOS on arm64 (`macos-latest`). If that job never starts, usually because no runner was free, `test (macos-26-intel, fallback)` runs the same steps on Intel. The arm64 check stays red; a passing fallback shows macOS works on Intel only, so re-run the arm64 job when runners are free.
-- `tools/`: CI and documentation helpers (`tools/gojunit` turns `go test -json` into JUnit), not part of the binary.
+- `tools/`: CI and documentation helpers (`tools/gojunit` turns `go test -json` into JUnit), not part of the binary. `tools/docs/verify_docs.py` is the check behind `scripts/verify-docs.sh`.
+- `.githooks/`: the pre-commit hook; turn it on with `git config core.hooksPath .githooks`.
+- `docs/MANIFEST.md`: which document covers what, and the source files that govern it.
 - `docs/guide.md`: the guide for coding agents, embedded by `guide.go` and printed by `craftrail guide`. A new status, reason code, level or exit code must be added there; a test checks it. Don't name ADRs in it, because the site rewrites their numbers.
 - `docs/adr/`: decisions. `docs/roadmap.md`: milestones.
 
